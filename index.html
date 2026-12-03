@@ -315,7 +315,7 @@ header .spacer { flex: 1; }
 .shelf { padding-top: 14px; }
 .shelf-label { font-weight: 700; font-size: 15px; display: flex; gap: 10px; align-items: baseline; margin: 0 4px 8px; letter-spacing: .08em; }
 .shelf-label .muted { color: var(--muted); font-weight: 500; }
-.shelf-row { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; min-height: 216px; padding: 14px 8px 0; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.shelf-row { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; min-height: 256px; padding: 14px 8px 0; scrollbar-width: thin; scrollbar-color: #333 transparent; }
 .shelf-empty { color: var(--muted); font-size: 13px; align-self: center; margin: auto; }
 .shelf-board { height: 10px; border-radius: 1px; position: relative;
   background: linear-gradient(180deg, #2e2e2e, #141414);
@@ -324,7 +324,7 @@ header .spacer { flex: 1; }
 .book, .spine { position: relative; flex: none; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
 .book:hover, .spine:hover { transform: translateY(-10px); box-shadow: 0 10px 24px rgba(245,196,0,.18), 0 6px 12px rgba(0,0,0,.6); }
 /* 表紙 */
-.book { width: 136px; height: 196px; border-radius: 2px 6px 6px 2px; overflow: hidden; background: #f1f0ec;
+.book { width: 164px; height: 236px; border-radius: 2px 6px 6px 2px; overflow: hidden; background: #f1f0ec;
   box-shadow: inset 6px 0 8px -4px rgba(0,0,0,.35), 4px 6px 12px rgba(0,0,0,.6); }
 .book img { display: block; width: 100%; height: 100%; object-fit: contain; background: #f1f0ec; }
 .book::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,.22) 0, rgba(255,255,255,0) 35%); pointer-events: none; }
@@ -1325,6 +1325,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   const WDAY = ['日', '月', '火', '水', '木', '金', '土'];
 
   // 本棚の1冊：画像があれば表紙、なければジャンル色の背表紙（縦書きタイトル）
+  const SPINE_H = 236;  // 本の高さ（全部同じ）
   function bookHTML(e) {
     const sc = hasScore(e);
     const tier = !sc ? '' : e.score >= 90 ? 'top' : e.score >= 70 ? 'hi' : 'mid';
@@ -1333,8 +1334,8 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       return `<span class="book" data-id="${e.id}" title="${esc(e.title)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">${plate}</span>`;
     }
     let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
-    // タイトルを全部見せる：①背を高く → ②少し文字を小さく → ③それでも長ければスペースの所で2列に
-    const MAXH = 340, over = sc ? 92 : 64, room = MAXH - over, k = 1.12;
+    // 高さは全部そろえる。タイトルを全部見せる：①少し文字を小さく → ②それでも長ければスペースの所で列を分ける（背表紙が太くなる）
+    const MAXH = SPINE_H, over = sc ? 92 : 64, room = MAXH - over, k = 1.12;
     const chars = t => [...t].length || 1;
     let parts = [e.title], fs = 15;
     if (chars(e.title) * fs * k > room) {
@@ -1350,7 +1351,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     }
     const longest = Math.max(...parts.map(chars));
     const cols = Math.max(parts.length, Math.ceil(longest * fs * k / room));
-    const height = Math.min(MAXH, Math.max(186 + h % 22, Math.ceil(longest * fs * k + over)));
+    const height = SPINE_H;
     const width = 50 + (cols - 1) * Math.ceil(fs * 1.4);
     const titleHTML = parts.map(esc).join('<br>');
     return `<span class="spine ${sc ? '' : 'noscore'}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${height}px;width:${width}px">
