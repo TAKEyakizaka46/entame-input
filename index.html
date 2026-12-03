@@ -273,6 +273,8 @@ header .spacer { flex: 1; }
 .genre-ranks .rank-th { width: 30px; height: 42px; font-size: 16px; }
 .genre-ranks .rrow .score { font-size: 17px; }
 
+.year-pick { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
+.year-pick select { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-size: 16px; font-weight: 700; }
 /* genre manager */
 .cat-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .cat-row .swatch { width: 6px; height: 28px; border-radius: 3px; flex-shrink: 0; }
@@ -345,6 +347,7 @@ header .spacer { flex: 1; }
       <option value="doing">途中</option>
       <option value="want">気になる</option>
     </select>
+    <select id="yearFilter" aria-label="年で絞り込み"><option value="">全ての年</option></select>
     <select id="sort">
       <option value="date">新しい順</option>
       <option value="score">点数が高い順</option>
@@ -535,13 +538,26 @@ header .spacer { flex: 1; }
     $('stats').textContent = `これまでの記録 ${entries.length}件`;
   }
 
+  // 記録の日付から年（"2026" など）を取り出す。新しい年が先
+  const entryYear = e => /^\d{4}-/.test(e.date || '') ? e.date.slice(0, 4) : '';
+  const yearsOf = list => [...new Set(list.map(entryYear).filter(Boolean))].sort().reverse();
+
+  function fillYearSelect() {
+    const sel = $('yearFilter'), cur = sel.value, ys = yearsOf(entries);
+    sel.innerHTML = '<option value="">全ての年</option>' + ys.map(y => `<option value="${y}">${y}年</option>`).join('');
+    sel.value = ys.includes(cur) ? cur : '';
+  }
+
   function renderList() {
+    fillYearSelect();
     const q = $('search').value.trim().toLowerCase();
     const st = $('statusFilter').value;
+    const yr = $('yearFilter').value;
     const sort = $('sort').value;
     let list = entries.filter(e =>
       (currentTab === 'all' || e.category === currentTab) &&
       (!st || e.status === st) &&
+      (!yr || entryYear(e) === yr) &&
       (!q || [e.title, e.review, e.summary].join(' ').toLowerCase().includes(q))
     );
     list.sort((a, b) => {
@@ -1045,6 +1061,7 @@ header .spacer { flex: 1; }
 
   // ---------- ランキング ----------
   let rankMode = 'overall';
+  let rankYear = '';
   try { rankMode = localStorage.getItem('inputbook.rankmode') || 'overall'; } catch {}
   const MEDALS = ['🥇', '🥈', '🥉'];
 
@@ -1066,12 +1083,30 @@ header .spacer { flex: 1; }
   function renderRanking() {
     const scored = entries.filter(hasScore);
     const isAll = currentTab === 'all';
-    const toggle = isAll ? `<div class="seg">${[['overall', '総合'], ['genre', 'ジャンル別']].map(([k, t]) =>
-      `<button data-rmode="${k}" class="${rankMode === k ? 'active' : ''}">${t}</button>`).join('')}</div>` : '';
+    // ジャンルのタブを選んでいる時は「ジャンル別」は出さない
+    const modes = [['overall', '総合'], ...(isAll ? [['genre', 'ジャンル別']] : []), ['year', '年間ランキング']];
+    const mode = modes.some(([k]) => k === rankMode) ? rankMode : 'overall';
+    const toggle = `<div class="seg">${modes.map(([k, t]) =>
+      `<button data-rmode="${k}" class="${mode === k ? 'active' : ''}">${t}</button>`).join('')}</div>`;
     let body;
     if (!scored.length) {
       body = '<div class="empty"><div class="big">🏆</div><p>点数をつけた記録がまだありません。<br>記録に点数を入れると、ここにランキングが並びます。</p></div>';
-    } else if (isAll && rankMode === 'genre') {
+    } else if (mode === 'year') {
+      const base = isAll ? scored : scored.filter(e => e.category === currentTab);
+      const ys = yearsOf(base);
+      if (!ys.includes(rankYear)) rankYear = ys[0] || '';
+      const i = ys.indexOf(rankYear);
+      const r = ranked(base.filter(e => entryYear(e) === rankYear));
+      const who = isAll ? '総合' : `${catIcon(currentTab)} ${esc(currentTab)}`;
+      const picker = ys.length ? `<div class="year-pick">
+          <button class="btn small" data-ry="${ys[i + 1] || ''}" ${ys[i + 1] ? '' : 'disabled'} aria-label="前の年">‹</button>
+          <select id="rankYearSel" aria-label="年を選ぶ">${ys.map(y => `<option value="${y}" ${y === rankYear ? 'selected' : ''}>${y}年</option>`).join('')}</select>
+          <button class="btn small" data-ry="${ys[i - 1] || ''}" ${i > 0 ? '' : 'disabled'} aria-label="次の年">›</button>
+        </div>` : '';
+      body = r.length
+        ? `${picker}<div class="panel"><h3 class="panel-title">${rankYear}年 ${who}ランキング <span class="muted">${r.length}作品・${rankYear}年1月〜12月に記録したもの</span></h3>${r.map(x => rankRow(x, isAll)).join('')}</div>`
+        : `<div class="empty"><p>${isAll ? '' : 'このジャンルで'}日付と点数のある記録がまだありません。</p></div>`;
+    } else if (mode === 'genre') {
       const panels = cats.map(c => {
         const r = ranked(scored.filter(e => e.category === c.name));
         if (!r.length) return '';
@@ -1092,9 +1127,14 @@ header .spacer { flex: 1; }
       <span class="muted">${isAll ? 'ジャンルのタブで、そのジャンルだけのランキングになります' : ''}</span></div>${body}`;
   }
 
+  $('ranking').addEventListener('change', ev => {
+    if (ev.target.id === 'rankYearSel') { rankYear = ev.target.value; renderRanking(); }
+  });
   $('ranking').addEventListener('click', ev => {
     const t = ev.target;
     const m = t.closest('[data-rmode]')?.dataset.rmode;
+    const ry = t.closest('[data-ry]')?.dataset.ry;
+    if (ry) { rankYear = ry; renderRanking(); return; }
     if (m) { rankMode = m; try { localStorage.setItem('inputbook.rankmode', m); } catch {} renderRanking(); return; }
     const c = t.closest('[data-cat]')?.dataset.cat;
     if (c) { currentTab = c; renderAll(); window.scrollTo(0, 0); return; }
@@ -1380,7 +1420,7 @@ header .spacer { flex: 1; }
   $('list').onclick = ev => {
     const c = ev.target.closest('.card'); if (c) openDetail(c.dataset.id);
   };
-  ['search', 'statusFilter', 'sort'].forEach(id => $(id).addEventListener('input', renderList));
+  ['search', 'statusFilter', 'yearFilter', 'sort'].forEach(id => $(id).addEventListener('input', renderList));
   ['editOverlay', 'detailOverlay', 'catOverlay', 'syncOverlay'].forEach(id => $(id).addEventListener('mousedown', ev => {
     if (ev.target.id === id) $(id).classList.remove('open');
   }));
