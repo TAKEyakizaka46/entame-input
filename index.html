@@ -118,6 +118,9 @@ header .spacer { flex: 1; }
 .field textarea { resize: vertical; min-height: 90px; }
 .row { display: flex; gap: 12px; flex-wrap: wrap; }
 .row > .field { flex: 1; min-width: 140px; }
+.date-range { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.date-range input[type=date] { flex: 1 1 150px; width: auto; border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 8px 12px; }
+.date-range .tilde { color: var(--muted); }
 .title-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .title-row input { flex: 1 1 220px; min-width: 0; }
 .title-row input.hint-in { flex: 1 1 150px; }
@@ -380,10 +383,16 @@ header .spacer { flex: 1; }
           <option value="want">気になる</option>
         </select>
       </div>
-      <div class="field">
-        <label>日付</label>
-        <input type="date" id="fDate">
+    </div>
+    <div class="field">
+      <label>日付 <span class="muted">（ゲームなど期間で記録するときは、右に終了日も入れる）</span></label>
+      <div class="date-range">
+        <input type="date" id="fDate" aria-label="日付（開始日）">
+        <span class="tilde">〜</span>
+        <input type="date" id="fEndDate" aria-label="終了日（任意）">
+        <button type="button" class="btn small" id="clearEnd" style="color:var(--muted)">終了日を消す</button>
       </div>
+      <div class="source" id="rangeInfo"></div>
     </div>
     <div class="field">
       <label>タイトル</label>
@@ -503,6 +512,17 @@ header .spacer { flex: 1; }
     } catch (e) { console.error(e); }
   }
   const hasScore = e => typeof e.score === 'number';
+  // 集計に使う日付：期間の記録は「終了日」（見終わった・クリアした日）、それ以外は日付
+  const keyDate = e => e.endDate || e.date || '';
+  const dayNum = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / 86400000; };
+  // 表示用：「2026-12-01」または「2026-12-01 〜 12-10（10日間）」
+  function dateLabel(e) {
+    const a = e.date || '', b = e.endDate || '';
+    if (!b || b === a) return a || b;
+    if (!a) return `〜 ${b}`;
+    const end = b.slice(0, 4) === a.slice(0, 4) ? b.slice(5) : b;
+    return `${a} 〜 ${end}（${dayNum(b) - dayNum(a) + 1}日間）`;
+  }
 
   // ---------- state ----------
   let currentTab = 'all';
@@ -542,7 +562,7 @@ header .spacer { flex: 1; }
   }
 
   // 記録の日付から年（"2026" など）を取り出す。新しい年が先
-  const entryYear = e => /^\d{4}-/.test(e.date || '') ? e.date.slice(0, 4) : '';
+  const entryYear = e => /^\d{4}-/.test(keyDate(e)) ? keyDate(e).slice(0, 4) : '';
   const yearsOf = list => [...new Set(list.map(entryYear).filter(Boolean))].sort().reverse();
 
   function fillYearSelect() {
@@ -566,7 +586,7 @@ header .spacer { flex: 1; }
     list.sort((a, b) => {
       if (sort === 'score') return (hasScore(b) ? b.score : -1) - (hasScore(a) ? a.score : -1);
       if (sort === 'title') return a.title.localeCompare(b.title, 'ja');
-      return (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt;
+      return keyDate(b).localeCompare(keyDate(a)) || b.createdAt - a.createdAt;
     });
 
     if (!list.length) {
@@ -582,7 +602,7 @@ header .spacer { flex: 1; }
             <div class="chips"><span class="chip cat">${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span></div>
             <h3>${esc(e.title)}</h3>
             <div>${scoreHTML(e.score)}</div>
-            <div class="date">${esc(e.date || '')}</div>
+            <div class="date">${esc(dateLabel(e))}</div>
           </div>
         </div>
         <div class="body">
@@ -625,7 +645,9 @@ header .spacer { flex: 1; }
     $('editTitle').textContent = entry ? '記録を編集' : '記録する';
     fillCatSelect(entry ? entry.category : (currentTab !== 'all' ? currentTab : cats[0].name));
     $('fStatus').value = entry ? entry.status : 'done';
-    $('fDate').value = entry ? entry.date : today();
+    $('fDate').value = entry ? entry.date || '' : today();
+    $('fEndDate').value = entry ? entry.endDate || '' : '';
+    updateRangeInfo();
     $('fTitle').value = entry ? entry.title : '';
     $('fHint').value = entry ? entry.searchHint || '' : '';
     $('fSummary').value = entry ? entry.summary || '' : '';
@@ -643,14 +665,24 @@ header .spacer { flex: 1; }
   }
   function closeEdit() { $('editOverlay').classList.remove('open'); }
 
+  function updateRangeInfo() {
+    const a = $('fDate').value, b = $('fEndDate').value;
+    $('rangeInfo').textContent = !b ? '' : a && b < a ? '⚠️ 終了日が開始日より前になっています'
+      : `${dateLabel({ date: a, endDate: b })}　※積み上げ・年の集計は終了日で数えます`;
+  }
+  ['fDate', 'fEndDate'].forEach(id => $(id).addEventListener('input', updateRangeInfo));
+  $('clearEnd').onclick = () => { $('fEndDate').value = ''; updateRangeInfo(); };
+
   $('saveBtn').onclick = () => {
     const title = $('fTitle').value.trim();
     if (!title) { toast('タイトルを入力してください'); $('fTitle').focus(); return; }
+    if ($('fEndDate').value && $('fDate').value && $('fEndDate').value < $('fDate').value) { toast('終了日が開始日より前になっています'); $('fEndDate').focus(); return; }
     const data = {
       title,
       category: $('fCategory').value,
       status: $('fStatus').value,
       date: $('fDate').value,
+      endDate: $('fEndDate').value || '',
       summary: $('fSummary').value.trim(),
       review: $('fReview').value.trim(),
       score: formScore,
@@ -894,7 +926,7 @@ header .spacer { flex: 1; }
           <div class="chips"><span class="chip cat">${catIcon(e.category)} ${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span></div>
           <h2>${esc(e.title)}</h2>
           <div>${scoreHTML(e.score)}</div>
-          <div class="date">${esc(e.date || '')}</div>
+          <div class="date">${esc(dateLabel(e))}</div>
         </div>
       </div>
       ${e.summary ? `<div class="detail-section"><h4>あらすじ・要約</h4><p>${esc(e.summary)}</p>
@@ -929,7 +961,10 @@ header .spacer { flex: 1; }
   try { cal.mode = localStorage.getItem('inputbook.calmode') || 'month'; } catch {}
 
   // 「気になる」は除き、日付のある記録だけを積み上げる
-  const logged = () => entries.filter(e => e.status !== 'want' && e.date && (currentTab === 'all' || e.category === currentTab));
+  // 積み上げは集計用の日付（期間なら終了日）で数える。date を差し替えたコピーを使う
+  const logged = () => entries
+    .filter(e => e.status !== 'want' && keyDate(e) && (currentTab === 'all' || e.category === currentTab))
+    .map(e => ({ ...e, date: keyDate(e) }));
   const groupByDay = list => list.reduce((m, e) => ((m[e.date] = m[e.date] || []).push(e), m), {});
   const thumb = (e, cls = 'th') => e.image
     ? `<img class="${cls}" src="${esc(e.image)}" alt="" title="${esc(e.title)}" data-id="${e.id}" loading="lazy" referrerpolicy="no-referrer">`
@@ -1104,7 +1139,7 @@ header .spacer { flex: 1; }
 
   // 点数の高い順。同点は同じ順位（例：1, 2, 2, 4）
   function ranked(list) {
-    const sorted = list.filter(hasScore).sort((a, b) => b.score - a.score || (b.date || '').localeCompare(a.date || ''));
+    const sorted = list.filter(hasScore).sort((a, b) => b.score - a.score || keyDate(b).localeCompare(keyDate(a)));
     let prev = null, rank = 0;
     return sorted.map((e, i) => { if (e.score !== prev) { rank = i + 1; prev = e.score; } return { e, rank }; });
   }
@@ -1113,7 +1148,7 @@ header .spacer { flex: 1; }
       <span class="rk ${rank <= 3 ? 'medal' : ''}">${rank <= 3 ? MEDALS[rank - 1] : rank}</span>
       ${thumb(e, 'rank-th')}
       <div class="rmeta"><b>${esc(e.title)}</b>
-        <span class="sub">${showGenre ? `${catIcon(e.category)} ${esc(e.category)} ・ ` : ''}${esc(e.date || '')}</span></div>
+        <span class="sub">${showGenre ? `${catIcon(e.category)} ${esc(e.category)} ・ ` : ''}${esc(dateLabel(e))}</span></div>
       ${scoreHTML(e.score)}
     </div>`;
 
