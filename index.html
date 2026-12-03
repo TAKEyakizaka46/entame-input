@@ -328,8 +328,9 @@ header .spacer { flex: 1; }
   background: linear-gradient(90deg, #0d0d0d 0, var(--s, #1f1f1f) 18%, color-mix(in srgb, var(--s, #1f1f1f) 80%, #fff) 34%, var(--s, #1f1f1f) 56%, #0a0a0a 100%);
   box-shadow: 3px 6px 10px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,255,255,.04); }
 .spine::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--c); border-radius: 2px 2px 0 0; }
-.spine::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 46px; height: 1px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
-.spine.noscore::after { bottom: 10px; }
+.spine::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 60px; height: 1px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.spine.noscore::after { bottom: 24px; }
+.sp-g { font-size: 10.5px; font-weight: 600; line-height: 1; color: #cfcec9; letter-spacing: .04em; max-width: 54px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-top: -2px; flex: none; }
 .sp-img { width: 40px; height: 36px; object-fit: cover; background: #f1f0ec; border-radius: 3px; flex: none; box-shadow: 0 1px 3px rgba(0,0,0,.6); }
 .sp-ico { font-size: 16px; line-height: 1; filter: grayscale(1) brightness(1.4); opacity: .85; }
 .sp-t { writing-mode: vertical-rl; line-break: anywhere; overflow: hidden; font-weight: 700; letter-spacing: .1em; line-height: 1.35;
@@ -344,9 +345,9 @@ header .spacer { flex: 1; }
 .spine.r1 { --m: linear-gradient(135deg, #8a6a12 0%, #f7e08a 28%, #d4a72c 50%, #fff3b8 70%, #a67c16 100%); --mc: #e0b43a; --mg: rgba(245,196,0,.6); --mt: #1a1300; }
 .spine.r2 { --m: linear-gradient(135deg, #6f7378 0%, #f4f6f8 28%, #b4b9bf 50%, #ffffff 70%, #7d8288 100%); --mc: #c9ced4; --mg: rgba(220,226,232,.45); --mt: #15181b; }
 .spine.r3 { --m: linear-gradient(135deg, #6b3a17 0%, #f0b88a 28%, #b8713d 50%, #f6caa2 70%, #7a4420 100%); --mc: #c27c48; --mg: rgba(214,130,70,.5); --mt: #1e0e03; }
-.spine.ranked-book::after { background: var(--mc); height: 1.5px; bottom: 50px; box-shadow: 0 0 6px var(--mg); }
+.spine.ranked-book::after { background: var(--mc); height: 1.5px; bottom: 64px; box-shadow: 0 0 6px var(--mg); }
 .spine.ranked-book .plate { background: var(--m); color: var(--mt); box-shadow: 0 0 0 1px var(--mc), 0 0 12px var(--mg); text-shadow: 0 1px 0 rgba(255,255,255,.45); }
-.rank-tag { position: absolute; left: 50%; bottom: 41px; transform: translateX(-50%); z-index: 1; white-space: nowrap;
+.rank-tag { position: absolute; left: 50%; bottom: 55px; transform: translateX(-50%); z-index: 1; white-space: nowrap;
   font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1; padding: 3px 7px; border-radius: 999px;
   background: var(--m); color: var(--mt); box-shadow: 0 0 0 1.5px #0b0b0b, 0 0 8px var(--mg); }
 .spine.r1 .rank-tag::before { content: "👑 "; }
@@ -1334,7 +1335,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       ? `<img class="sp-img" src="${esc(e.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
       : `<span class="sp-ico">${catIcon(e.category)}</span>`;
     const k = 1.16, colW = 1.4;                                   // 1文字の縦の長さ・1列の横幅（文字サイズ比）
-    const room = SPINE_H - (sc ? 92 : 64) - (e.image ? 20 : 0) - (rank ? 16 : 0);   // タイトルに使える縦の長さ
+    const room = SPINE_H - (sc ? 92 : 64) - 15 - (e.image ? 20 : 0) - (rank ? 16 : 0);   // タイトルに使える縦の長さ
     const inner = SPINE_W - 12;                                   // タイトルに使える横幅
     const chars = t => [...t].length || 1;
     const len = chars(e.title);
@@ -1354,7 +1355,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     for (let f = 15; f >= 9 && !fs; f--) if (len <= per(f) * maxCols(f)) fs = f;
     if (!fs) fs = 9;
     return `<span class="spine ${sc ? '' : 'noscore'} ${rank ? 'ranked-book r' + rank : ''}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
-      ${rank ? `<span class="rank-tag" title="今月の${rank}位">${rank}位</span>` : ''}${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${plate}</span>`;
+      ${rank ? `<span class="rank-tag" title="今月の${rank}位">${rank}位</span>` : ''}${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${plate}<span class="sp-g">${esc(e.category)}</span></span>`;
   }
 
   function renderHome() {
