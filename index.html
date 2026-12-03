@@ -299,20 +299,48 @@ header .spacer { flex: 1; }
 .dmeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .dmeta b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dmeta .finish { margin-top: auto; align-self: flex-start; }
-.bookcase { background: color-mix(in srgb, #c98b4f 10%, var(--surface)); border: 1px solid var(--border); border-radius: 16px; padding: 6px 12px 12px; }
-.shelf { padding-top: 10px; }
-.shelf-label { font-weight: 700; font-size: 14px; display: flex; gap: 8px; align-items: baseline; margin: 0 2px 6px; }
-.shelf-row { display: flex; align-items: flex-end; gap: 5px; overflow-x: auto; min-height: 104px; padding: 0 6px; }
-.shelf-empty { color: var(--muted); font-size: 13px; align-self: center; }
-.shelf-board { height: 11px; border-radius: 3px; background: linear-gradient(#c9965f, #8a5d33); box-shadow: 0 5px 10px rgba(0,0,0,.18); }
-.book, .spine { position: relative; flex: none; cursor: pointer; transition: transform .12s ease; }
-.book:hover, .spine:hover { transform: translateY(-4px); }
-.book img { display: block; width: 70px; height: 100px; object-fit: cover; border-radius: 2px 6px 6px 2px; box-shadow: inset 4px 0 6px rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.25); }
-.spine { width: 32px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 3px 3px 2px 2px; color: #fff; overflow: hidden;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 75%, #000) 0, var(--c) 18%, var(--c) 82%, color-mix(in srgb, var(--c) 70%, #000) 100%); box-shadow: 0 2px 3px rgba(0,0,0,.25); }
-.sp-ico { font-size: 13px; }
-.sp-t { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; line-height: 1.1; overflow: hidden; flex: 1; min-height: 0; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
-.badge { position: absolute; top: -6px; right: -6px; background: var(--text); color: var(--bg); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px; z-index: 1; }
+.bookcase { border-radius: 16px; padding: 8px 14px 16px; color: #f6eadb;
+  background: linear-gradient(180deg, rgba(0,0,0,.25), rgba(0,0,0,0) 30%), repeating-linear-gradient(90deg, #4a2e1a 0 3px, #503220 3px 9px, #47301c 9px 14px);
+  box-shadow: inset 0 0 0 6px #5e3b22, inset 0 0 30px rgba(0,0,0,.55), var(--shadow); }
+.shelf { padding-top: 14px; }
+.shelf-label { font-weight: 700; font-size: 15px; display: flex; gap: 10px; align-items: baseline; margin: 0 4px 8px; letter-spacing: .04em; }
+.shelf-label .muted { color: rgba(246,234,219,.6); font-weight: 500; }
+.shelf-row { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; min-height: 216px; padding: 14px 8px 0; scrollbar-width: thin; }
+.shelf-empty { color: rgba(246,234,219,.55); font-size: 13px; align-self: center; margin: auto; }
+.shelf-board { height: 16px; border-radius: 2px; position: relative;
+  background: linear-gradient(180deg, #c99a66 0, #a87444 35%, #7a4e2a 100%);
+  box-shadow: 0 10px 14px -4px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.35); }
+.book, .spine { position: relative; flex: none; cursor: pointer; transition: transform .18s ease, box-shadow .18s ease; }
+.book:hover, .spine:hover { transform: translateY(-10px); }
+/* 表紙 */
+.book { width: 136px; height: 196px; border-radius: 3px 8px 8px 3px; overflow: hidden; background: #fff;
+  box-shadow: inset 6px 0 8px -4px rgba(0,0,0,.35), 4px 6px 12px rgba(0,0,0,.5); }
+.book img { display: block; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.book::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(255,255,255,.28) 0, rgba(255,255,255,0) 35%); pointer-events: none; }
+.book .plate { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 0; padding: 4px 0 3px; font-size: 26px; }
+.book .plate small { font-size: 11px; }
+/* 背表紙 */
+.spine { width: 50px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0 8px; color: #fff; border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 55%, #000) 0, var(--c) 14%, color-mix(in srgb, var(--c) 70%, #fff) 30%, var(--c) 52%, color-mix(in srgb, var(--c) 60%, #000) 100%);
+  box-shadow: 3px 6px 10px rgba(0,0,0,.45); }
+.spine::before, .spine::after { content: ""; position: absolute; left: 4px; right: 4px; height: 2px; background: linear-gradient(90deg, #b8892c, #f6dc8a, #b8892c); opacity: .9; }
+.spine::before { top: 38px; }
+.spine::after { bottom: 46px; }
+.spine.noscore::after { bottom: 10px; }
+.sp-ico { font-size: 17px; line-height: 1; filter: drop-shadow(0 1px 1px rgba(0,0,0,.4)); }
+.sp-t { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; letter-spacing: .06em;
+  flex: 1; min-height: 0; margin-top: 6px; text-shadow: 0 1px 2px rgba(0,0,0,.45); }
+/* 点数プレート */
+.plate { display: block; text-align: center; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; border-radius: 4px; }
+.plate small { font-weight: 600; margin-left: 1px; }
+.spine .plate { width: 42px; padding: 5px 0 4px; font-size: 19px; box-shadow: 0 1px 3px rgba(0,0,0,.4); }
+.spine .plate small { display: none; }
+.plate.top { background: linear-gradient(180deg, #fff1b0, #f2c94c 45%, #c9971c); color: #3b2a00; }
+.plate.hi { background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 60%, #fff), var(--accent)); color: #fff; }
+.plate.mid { background: linear-gradient(180deg, #f2f2f2, #b9bec7); color: #2b2f36; }
+.book .plate.top { background: linear-gradient(180deg, rgba(242,201,76,.92), rgba(201,151,28,.96)); }
+.book .plate.hi { background: color-mix(in srgb, var(--accent) 92%, transparent); }
+.book .plate.mid { background: rgba(43,47,54,.85); color: #fff; }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .want-chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .want-chip:hover { border-color: var(--accent); }
@@ -320,7 +348,6 @@ header .spacer { flex: 1; }
 .hero-empty .big { font-size: 48px; }
 .hero-empty h2 { margin: 8px 0; font-size: 20px; }
 .hero-empty p { color: var(--muted); }
-@media (prefers-color-scheme: dark) { .shelf-board { background: linear-gradient(#8a6440, #5a3c22); } }
 @media (max-width: 600px) {
   .hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .hero-main { grid-column: 1 / -1; }
@@ -1273,13 +1300,19 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 
   // 本棚の1冊：画像があれば表紙、なければジャンル色の背表紙（縦書きタイトル）
   function bookHTML(e) {
-    const badge = hasScore(e) ? `<span class="badge">${e.score}</span>` : '';
+    const sc = hasScore(e);
+    const tier = !sc ? '' : e.score >= 90 ? 'top' : e.score >= 70 ? 'hi' : 'mid';
+    const plate = sc ? `<span class="plate ${tier}">${e.score}<small>点</small></span>` : '';
     if (e.image) {
-      return `<span class="book" data-id="${e.id}" title="${esc(e.title)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">${badge}</span>`;
+      return `<span class="book" data-id="${e.id}" title="${esc(e.title)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">${plate}</span>`;
     }
-    let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;  // 背の高さを少しずつ変えて本棚らしく
-    return `<span class="spine" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};height:${84 + h % 18}px">
-      <span class="sp-ico">${catIcon(e.category)}</span><span class="sp-t">${esc(e.title)}</span>${badge}</span>`;
+    let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
+    const height = 186 + h % 22;                          // 背の高さを少しずつ変えて本棚らしく
+    const room = height - (sc ? 92 : 64);                 // タイトルに使える縦の長さ
+    const len = [...e.title].length || 1;
+    const fs = Math.max(12, Math.min(16, Math.floor(room / (len * 1.06))));  // 1列に収まる文字サイズ（長すぎる時だけ…で省略）
+    return `<span class="spine ${sc ? '' : 'noscore'}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};height:${height}px">
+      <span class="sp-ico">${catIcon(e.category)}</span><span class="sp-t" style="font-size:${fs}px">${esc(e.title)}</span>${plate}</span>`;
   }
 
   function renderHome() {
