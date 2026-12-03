@@ -360,6 +360,30 @@ header .spacer { flex: 1; }
 .wk-regs { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 2px; }
 .reg-mini { font-size: 11px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dreg { font-size: 12px; color: var(--accent); padding: 2px 6px; }
+/* すべてまとめ（普通＋いつもの） */
+.sum-head { flex-wrap: wrap; }
+.sum-head .seg button { white-space: nowrap; padding: 5px 14px; }
+.sum-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); }
+.sum-top { display: flex; align-items: flex-end; gap: 16px 28px; flex-wrap: wrap; }
+.sum-total .hl { font-size: 12px; color: var(--muted); display: block; }
+.sum-total b { font-size: clamp(40px, 8vw, 56px); line-height: 1; color: var(--accent); font-weight: 800; }
+.sum-total .unit { font-size: 13px; color: var(--muted); margin-left: 4px; }
+.sum-break { display: flex; gap: 8px 18px; flex-wrap: wrap; font-size: 13px; }
+.sum-break span b { font-size: 20px; margin-left: 4px; }
+.sum-bar { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--surface-2); margin: 14px 0 4px; }
+.sum-bar i { display: block; height: 100%; }
+.sum-legend { display: flex; gap: 14px; font-size: 11px; color: var(--muted); flex-wrap: wrap; }
+.sum-legend i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 4px; vertical-align: 0; }
+.sum-mini { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.sum-mini div { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; }
+.sum-mini b { display: block; font-size: 18px; }
+.sum-mini span { font-size: 11px; color: var(--muted); }
+.top-titles .tt { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 13px; border-bottom: 1px solid var(--border); }
+.top-titles .tt:last-child { border-bottom: none; }
+.top-titles .tt .n { width: 18px; color: var(--accent); font-weight: 700; text-align: center; }
+.top-titles .tt .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top-titles .tt .c { font-weight: 700; }
+.top-titles .tt .c small { color: var(--muted); font-weight: 500; margin-left: 1px; }
 .hero .diff { width: 100%; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; width: max-content; margin-top: 4px; }
 .home-sec { margin-top: 22px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -499,9 +523,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     <div class="seg" id="viewSwitch">
       <button data-view="home" class="active"><span class="vi">🏠</span> <span>ホーム</span></button>
       <button data-view="list"><span class="vi">📋</span> <span>一覧</span></button>
-      <button data-view="regs"><span class="vi">📺</span> <span>いつもの</span></button>
       <button data-view="cal"><span class="vi">📅</span> <span>積み上げ</span></button>
       <button data-view="rank"><span class="vi">🏆</span> <span>ランキング</span></button>
+      <button data-view="regs"><span class="vi">📺</span> <span>いつもの</span></button>
     </div>
   </div>
 
@@ -1694,6 +1718,46 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   }
   if (document.fonts?.ready) document.fonts.ready.then(() => { if (view === 'home') renderHome(); });
 
+  // ---------- すべてまとめ（普通の作品＋いつもの番組を合算） ----------
+  let sumPeriod = 'month';
+  try { sumPeriod = localStorage.getItem('inputbook.sumperiod') || 'month'; } catch {}
+  function summaryHTML(ALL) {
+    const now = new Date(), y = `${now.getFullYear()}-`, m = today().slice(0, 8);
+    const P = { month: ['今月', e => e.date.startsWith(m)], year: ['今年', e => e.date.startsWith(y)], all: ['これまで', () => true] };
+    const [label, f] = P[sumPeriod] || P.month;
+    const list = ALL.filter(f);
+    const nFirst = list.filter(e => kindOf(e) === 'first').length, nRe = list.filter(e => kindOf(e) === 'rewatch').length, nReg = list.filter(e => kindOf(e) === 'regular').length;
+    const total = list.length, pct = n => total ? n / total * 100 : 0;
+    const days = new Set(list.map(e => e.date)).size;
+    const genres = new Set(list.map(e => e.category)).size;
+    // よく見たもの（同じタイトルの回数。いつもの番組や見直しも合算）
+    const cnt = {};
+    list.forEach(e => { const k = e.title.trim(); (cnt[k] = cnt[k] || { n: 0, e }).n++; });
+    const tops = Object.values(cnt).sort((a, b) => b.n - a.n || keyDate(b.e).localeCompare(keyDate(a.e))).slice(0, 5);
+    const seg = `<div class="seg">${Object.entries(P).map(([k, [l]]) => `<button data-sum="${k}" class="${k === sumPeriod ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+    return `<section class="home-sec">
+      <div class="sec-head sum-head"><h2>📊 すべてまとめ <span class="muted">普通の作品＋いつもの番組</span></h2>${seg}</div>
+      <div class="sum-card">
+        <div class="sum-top">
+          <div class="sum-total"><span class="hl">${label}のインプット合計</span><b>${total}</b><span class="unit">件</span></div>
+          <div class="sum-break"><span>🆕 初見<b>${nFirst}</b></span><span>🔁 見直し<b>${nRe}</b></span><span>📺 いつもの<b>${nReg}</b></span></div>
+        </div>
+        <div class="sum-bar"><i style="width:${pct(nFirst)}%;background:var(--accent)"></i><i style="width:${pct(nRe)}%;background:#e6e5e0"></i><i style="width:${pct(nReg)}%;background:#6b6a66"></i></div>
+        <div class="sum-legend"><span><i style="background:var(--accent)"></i>初見</span><span><i style="background:#e6e5e0"></i>見直し</span><span><i style="background:#6b6a66"></i>いつもの</span></div>
+        <div class="sum-mini">
+          <div><b>${days}</b><span>何かを見た日数</span></div>
+          <div><b>${genres}</b><span>ジャンルの数</span></div>
+          <div><b>${days ? (total / days).toFixed(1) : 0}</b><span>見た日の平均件数</span></div>
+        </div>
+      </div>
+      ${total ? `<div class="side-panels">
+        <div class="panel top-titles"><h3 class="panel-title">${label}よく見たもの</h3>${tops.map((t, i) =>
+          `<div class="tt" data-id="${t.e.id}"><span class="n">${i + 1}</span><span class="t">${catIcon(t.e.category)} ${esc(t.e.title)}</span><span class="c">${t.n}<small>回</small></span></div>`).join('')}</div>
+        ${genreBars(list).replace('ジャンル別', `${label}のジャンル（合算）`)}
+      </div>` : `<p class="muted" style="margin-top:10px">${label}の記録はまだありません。</p>`}
+    </section>`;
+  }
+
   function renderHome() {
     // L：普通の記録（メイン）、R：いつもの番組（プラスアルファ）
     const ALL = allLogged(), L = ALL.filter(e => kindOf(e) !== 'regular'), R = ALL.filter(e => kindOf(e) === 'regular');
@@ -1769,7 +1833,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
         : '<span class="muted">見たい作品を「気になる」で記録すると、ここに並びます。</span>'}</div></section>`;
 
     requestAnimationFrame(fitSpines);
-    $('home').innerHTML = hero + regSectionHTML(L) + doingSec + shelfSec + statSec + wantSec;
+    $('home').innerHTML = hero + regSectionHTML(L) + doingSec + shelfSec + statSec + summaryHTML(ALL) + wantSec;
   }
 
   // 「見終わった」：状態を完了にして、期間なら今日を終了日に。続けて点数・感想を入力
@@ -1786,6 +1850,8 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 
   $('home').addEventListener('click', ev => {
     const t = ev.target;
+    const sp = t.closest('[data-sum]')?.dataset.sum;
+    if (sp) { sumPeriod = sp; try { localStorage.setItem('inputbook.sumperiod', sp); } catch {} renderHome(); return; }
     const rg = t.closest('[data-reg]')?.dataset.reg;
     if (rg) { toggleRegular(rg); return; }
     if (t.closest('[data-go="regs"]')) { openRegs(); return; }
