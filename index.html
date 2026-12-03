@@ -34,6 +34,7 @@
   }
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body {
   margin: 0;
   background: var(--bg);
@@ -279,6 +280,56 @@ header .spacer { flex: 1; }
 
 .year-pick { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; }
 .year-pick select { border: 1px solid var(--border); background: var(--surface); border-radius: 10px; padding: 6px 12px; font-size: 16px; font-weight: 700; }
+/* home */
+.hero { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #f3a712)); color: #fff; border-radius: 18px; padding: 18px 20px 20px; box-shadow: var(--shadow); }
+.hero-date { font-size: 13px; opacity: .9; margin-bottom: 6px; }
+.hero-grid { display: grid; grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); gap: 12px; align-items: end; }
+.hero-main, .hero-sub { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.hero .hl { width: 100%; font-size: 12px; opacity: .9; }
+.hero b { font-size: clamp(30px, 6vw, 44px); line-height: 1; font-weight: 700; }
+.hero-main b { font-size: clamp(48px, 10vw, 72px); }
+.hero .unit { font-size: 13px; opacity: .9; }
+.hero .diff { width: 100%; font-size: 12px; background: rgba(255,255,255,.2); border-radius: 999px; padding: 1px 10px; width: max-content; margin-top: 4px; }
+.home-sec { margin-top: 22px; }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.sec-head h2 { font-size: 17px; margin: 0; }
+.link { background: none; border: none; color: var(--accent); cursor: pointer; font-size: 13px; padding: 6px 2px; }
+.hscroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x proximity; }
+.dcard { flex: 0 0 250px; scroll-snap-align: start; display: flex; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px; cursor: pointer; box-shadow: var(--shadow); }
+.dmeta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.dmeta b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dmeta .finish { margin-top: auto; align-self: flex-start; }
+.bookcase { background: color-mix(in srgb, #c98b4f 10%, var(--surface)); border: 1px solid var(--border); border-radius: 16px; padding: 6px 12px 12px; }
+.shelf { padding-top: 10px; }
+.shelf-label { font-weight: 700; font-size: 14px; display: flex; gap: 8px; align-items: baseline; margin: 0 2px 6px; }
+.shelf-row { display: flex; align-items: flex-end; gap: 5px; overflow-x: auto; min-height: 104px; padding: 0 6px; }
+.shelf-empty { color: var(--muted); font-size: 13px; align-self: center; }
+.shelf-board { height: 11px; border-radius: 3px; background: linear-gradient(#c9965f, #8a5d33); box-shadow: 0 5px 10px rgba(0,0,0,.18); }
+.book, .spine { position: relative; flex: none; cursor: pointer; transition: transform .12s ease; }
+.book:hover, .spine:hover { transform: translateY(-4px); }
+.book img { display: block; width: 70px; height: 100px; object-fit: cover; border-radius: 2px 6px 6px 2px; box-shadow: inset 4px 0 6px rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.25); }
+.spine { width: 32px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0; border-radius: 3px 3px 2px 2px; color: #fff; overflow: hidden;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--c) 75%, #000) 0, var(--c) 18%, var(--c) 82%, color-mix(in srgb, var(--c) 70%, #000) 100%); box-shadow: 0 2px 3px rgba(0,0,0,.25); }
+.sp-ico { font-size: 13px; }
+.sp-t { writing-mode: vertical-rl; font-size: 11px; font-weight: 700; line-height: 1.1; overflow: hidden; flex: 1; min-height: 0; text-shadow: 0 1px 1px rgba(0,0,0,.3); }
+.badge { position: absolute; top: -6px; right: -6px; background: var(--text); color: var(--bg); font-size: 10px; font-weight: 700; border-radius: 999px; padding: 1px 5px; z-index: 1; }
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.want-chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.want-chip:hover { border-color: var(--accent); }
+.hero-empty { text-align: center; padding: 50px 16px; border: 2px dashed var(--border); border-radius: 18px; }
+.hero-empty .big { font-size: 48px; }
+.hero-empty h2 { margin: 8px 0; font-size: 20px; }
+.hero-empty p { color: var(--muted); }
+@media (prefers-color-scheme: dark) { .shelf-board { background: linear-gradient(#8a6440, #5a3c22); } }
+@media (max-width: 600px) {
+  .hero-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero-main { grid-column: 1 / -1; }
+  .dcard { flex-basis: 230px; }
+  #viewSwitch { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; }
+  #viewSwitch button { padding: 8px 2px; font-size: 13px; white-space: nowrap; }
+}
+/* Wikipedia の画像は透明背景のロゴが多いので、白い台紙の上に全体を収める */
+img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .preview-img { object-fit: contain; background: #fff; }
 /* genre manager */
 .cat-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); }
 .cat-row .swatch { width: 6px; height: 28px; border-radius: 3px; flex-shrink: 0; }
@@ -334,7 +385,8 @@ header .spacer { flex: 1; }
 
   <div class="viewbar">
     <div class="seg" id="viewSwitch">
-      <button data-view="list" class="active">📋 一覧</button>
+      <button data-view="home" class="active">🏠 ホーム</button>
+      <button data-view="list">📋 一覧</button>
       <button data-view="cal">📅 積み上げ</button>
       <button data-view="rank">🏆 ランキング</button>
     </div>
@@ -362,6 +414,7 @@ header .spacer { flex: 1; }
   <main id="list"></main>
   </div>
 
+  <main id="home" hidden></main>
   <main id="calendar" hidden></main>
   <main id="ranking" hidden></main>
 </div>
@@ -612,7 +665,7 @@ header .spacer { flex: 1; }
       </article>`).join('')}</div>`;
   }
 
-  function renderAll() { renderTabs(); renderStats(); view === 'cal' ? renderCalendar() : view === 'rank' ? renderRanking() : renderList(); }
+  function renderAll() { renderTabs(); renderStats(); view === 'home' ? renderHome() : view === 'cal' ? renderCalendar() : view === 'rank' ? renderRanking() : renderList(); }
 
   // ---------- score input ----------
   function renderScoreInput() {
@@ -955,8 +1008,7 @@ header .spacer { flex: 1; }
   const catColor = name => { const i = cats.findIndex(c => c.name === name); return i < 0 ? '#999' : PALETTE[i % PALETTE.length]; };
 
   // ---------- 積み上げビュー ----------
-  let view = 'list';
-  try { view = localStorage.getItem('inputbook.view') || 'list'; } catch {}
+  let view = 'home';  // 開いた時は毎回ホームから
   const cal = { mode: 'month', cursor: new Date() };
   try { cal.mode = localStorage.getItem('inputbook.calmode') || 'month'; } catch {}
 
@@ -1214,13 +1266,127 @@ header .spacer { flex: 1; }
     if (id) openDetail(id);
   });
 
+  // ---------- ホーム ----------
+  // 全ジャンルの「見た・途中」を集計用の日付（期間なら終了日）で扱う
+  const allLogged = () => entries.filter(e => e.status !== 'want' && keyDate(e)).map(e => ({ ...e, date: keyDate(e) }));
+  const WDAY = ['日', '月', '火', '水', '木', '金', '土'];
+
+  // 本棚の1冊：画像があれば表紙、なければジャンル色の背表紙（縦書きタイトル）
+  function bookHTML(e) {
+    const badge = hasScore(e) ? `<span class="badge">${e.score}</span>` : '';
+    if (e.image) {
+      return `<span class="book" data-id="${e.id}" title="${esc(e.title)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">${badge}</span>`;
+    }
+    let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;  // 背の高さを少しずつ変えて本棚らしく
+    return `<span class="spine" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};height:${84 + h % 18}px">
+      <span class="sp-ico">${catIcon(e.category)}</span><span class="sp-t">${esc(e.title)}</span>${badge}</span>`;
+  }
+
+  function renderHome() {
+    const L = allLogged(), now = new Date(), t = today();
+    const ym = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const thisM = ym(now), lastM = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+    const inMonth = k => L.filter(e => e.date.startsWith(k + '-'));
+    const mList = inMonth(thisM), lastN = inMonth(lastM).length;
+    const yearN = L.filter(e => e.date.startsWith(`${now.getFullYear()}-`)).length;
+    const streak = weekStreak(L);
+    const diff = mList.length - lastN;
+    const diffTxt = diff > 0 ? `先月より +${diff}` : diff < 0 ? `先月より ${diff}` : '先月と同じペース';
+
+    if (!entries.length) {
+      $('home').innerHTML = `<div class="hero-empty"><div class="big">📚</div>
+        <h2>ようこそ！ The エンタメインプット帳へ</h2>
+        <p>見た映画・ドラマ・漫画・お笑い…を記録して、積み上げていきましょう。</p>
+        <button class="btn primary" data-go="add">＋ 最初の記録をする</button></div>`;
+      return;
+    }
+
+    // ① 数字
+    const hero = `<section class="hero">
+      <div class="hero-date">${now.getMonth() + 1}月${now.getDate()}日（${WDAY[now.getDay()]}）</div>
+      <div class="hero-grid">
+        <div class="hero-main"><span class="hl">今月</span><b>${mList.length}</b><span class="unit">作品</span><span class="diff ${diff > 0 ? 'up' : ''}">${diffTxt}</span></div>
+        <div class="hero-sub"><span class="hl">今年</span><b>${yearN}</b><span class="unit">作品</span></div>
+        <div class="hero-sub"><span class="hl">連続記録</span><b>${streak ? '🔥' + streak : 0}</b><span class="unit">週</span></div>
+        <div class="hero-sub"><span class="hl">これまで</span><b>${L.length}</b><span class="unit">作品</span></div>
+      </div></section>`;
+
+    // ② 途中の作品
+    const doing = entries.filter(e => e.status === 'doing').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    const doingSec = doing.length ? `<section class="home-sec">
+      <div class="sec-head"><h2>▶️ 途中の作品 <span class="muted">${doing.length}</span></h2><button class="link" data-go="list:doing">すべて見る ›</button></div>
+      <div class="hscroll">${doing.slice(0, 12).map(e => {
+        const days = e.date && e.date <= t ? dayNum(t) - dayNum(e.date) + 1 : 0;
+        return `<div class="dcard" data-id="${e.id}">${thumb(e, 'rank-th')}
+          <div class="dmeta"><b>${esc(e.title)}</b><span class="muted">${catIcon(e.category)} ${esc(e.category)}${days ? ` ・ ${days}日目` : ''}</span>
+          <button class="btn small finish" data-finish="${e.id}">✓ 見終わった</button></div></div>`;
+      }).join('')}</div></section>` : '';
+
+    // ③ 本棚（今月・先月・先々月）
+    const shelves = [0, 1, 2].map(i => {
+      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const items = inMonth(ym(d)).sort((a, b) => a.date.localeCompare(b.date));
+      const label = i === 0 ? '今月' : i === 1 ? '先月' : `${d.getMonth() + 1}月`;
+      return `<div class="shelf">
+        <div class="shelf-label">${label}<span class="muted">${d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月 ・ ${items.length}作品</span></div>
+        <div class="shelf-row">${items.length ? items.map(bookHTML).join('') : '<span class="shelf-empty">まだ何も並んでいません</span>'}</div>
+        <div class="shelf-board"></div></div>`;
+    }).join('');
+    const shelfSec = `<section class="home-sec">
+      <div class="sec-head"><h2>📚 わたしの本棚</h2><button class="link" data-go="cal">積み上げを見る ›</button></div>
+      <div class="bookcase">${shelves}</div></section>`;
+
+    // ④ 今月のベスト＋ジャンル割合（今月が空なら今年）
+    const pick = mList.length ? mList : L.filter(e => e.date.startsWith(`${now.getFullYear()}-`));
+    const pickLabel = mList.length ? '今月' : '今年';
+    const statSec = pick.length ? `<div class="side-panels">${bestOf(pick, pickLabel)}${genreBars(pick).replace('ジャンル別', `${pickLabel}のジャンル`)}</div>` : '';
+
+    // ⑤ 気になるリスト
+    const want = entries.filter(e => e.status === 'want').sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    const wantSec = `<section class="home-sec">
+      <div class="sec-head"><h2>🔖 気になるリスト <span class="muted">${want.length}</span></h2>
+        <span><button class="link" data-go="addwant">＋ 追加</button>${want.length > 12 ? ' <button class="link" data-go="list:want">すべて見る ›</button>' : ''}</span></div>
+      <div class="chips-wrap">${want.length ? want.slice(0, 12).map(e => `<button class="want-chip" data-id="${e.id}">${catIcon(e.category)} ${esc(e.title)}</button>`).join('')
+        : '<span class="muted">見たい作品を「気になる」で記録すると、ここに並びます。</span>'}</div></section>`;
+
+    $('home').innerHTML = hero + doingSec + shelfSec + statSec + wantSec;
+  }
+
+  // 「見終わった」：状態を完了にして、期間なら今日を終了日に。続けて点数・感想を入力
+  function finishEntry(id) {
+    const e = entries.find(x => x.id === id); if (!e) return;
+    const t = today();
+    e.status = 'done';
+    if (e.date && e.date < t) e.endDate = t; else e.date = e.date || t;
+    e.updatedAt = Date.now();
+    persist(); renderAll();
+    openEdit(e);
+    toast('お疲れさま！点数と感想をどうぞ');
+  }
+
+  $('home').addEventListener('click', ev => {
+    const t = ev.target;
+    const fin = t.closest('[data-finish]')?.dataset.finish;
+    if (fin) { finishEntry(fin); return; }
+    const go = t.closest('[data-go]')?.dataset.go;
+    if (go) {
+      if (go === 'add') { openEdit(null); return; }
+      if (go === 'addwant') { openEdit(null); $('fStatus').value = 'want'; return; }
+      if (go === 'cal') { currentTab = 'all'; setView('cal'); window.scrollTo(0, 0); return; }
+      if (go.startsWith('list:')) { currentTab = 'all'; $('statusFilter').value = go.slice(5); setView('list'); window.scrollTo(0, 0); return; }
+    }
+    const id = t.closest('[data-id]')?.dataset.id;
+    if (id) openDetail(id);
+  });
+
   function setView(v) {
     view = v;
-    try { localStorage.setItem('inputbook.view', v); } catch {}
     document.querySelectorAll('#viewSwitch button').forEach(b => b.classList.toggle('active', b.dataset.view === v));
     $('listView').hidden = v !== 'list';
     $('calendar').hidden = v !== 'cal';
     $('ranking').hidden = v !== 'rank';
+    $('home').hidden = v !== 'home';
+    $('tabs').hidden = v === 'home';  // ホームは全ジャンルまとめて表示
     renderAll();
   }
   $('viewSwitch').onclick = ev => { const b = ev.target.closest('[data-view]'); if (b) setView(b.dataset.view); };
