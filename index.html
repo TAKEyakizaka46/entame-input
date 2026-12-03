@@ -169,6 +169,36 @@ header .spacer { flex: 1; }
 .seg { display: inline-flex; background: var(--surface-2); border-radius: 10px; padding: 3px; gap: 2px; }
 .seg button { border: none; background: none; padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--muted); }
 .seg button.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-weight: 500; }
+.kind-seg { display: flex; flex-wrap: wrap; }
+.kind-seg button { flex: 1; white-space: nowrap; padding: 7px 10px; }
+.kind-seg button.active { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+#kindInfo .link { font-size: 12px; padding: 0 2px; font-weight: 700; }
+.chip.kind { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--text); }
+.chip.kind.regular { color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
+/* いつもの番組 */
+.reg-sub { font-size: 14px; margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--border); }
+.reg-row { display: flex; align-items: center; gap: 10px; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+.reg-row .rm { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.reg-row .rm b { font-size: 14px; }
+.dow-pick { display: flex; gap: 6px; flex-wrap: wrap; }
+.dow-pick button { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); cursor: pointer; font-weight: 700; }
+.dow-pick button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.dow-presets { display: flex; gap: 12px; margin-top: 4px; }
+.reg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.reg-card { display: flex; align-items: center; gap: 10px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; cursor: pointer; color: var(--text); }
+.reg-card:hover { border-color: color-mix(in srgb, var(--accent) 50%, var(--border)); }
+.reg-card .chk { width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2px solid #555; display: grid; place-items: center; font-weight: 900; color: transparent; transition: all .15s; }
+.reg-card.done { border-color: var(--accent); background: linear-gradient(135deg, rgba(245,196,0,.12), var(--surface) 60%); }
+.reg-card.done .chk { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.reg-card .rm { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.reg-card .rm b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.reg-card .cnt { font-size: 11px; color: var(--muted); white-space: nowrap; text-align: right; }
+.reg-card .cnt b { display: block; font-size: 18px; color: var(--text); }
+.reg-others { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.reg-others .lbl { font-size: 12px; color: var(--muted); margin-right: 2px; }
+.reg-chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 4px 11px; font-size: 12px; cursor: pointer; }
+.reg-chip.done { border-color: var(--accent); color: var(--accent); }
+.reg-empty { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--surface); border: 1px dashed var(--border); border-radius: 14px; padding: 12px 14px; font-size: 13px; color: var(--muted); }
 .tab.add { border-style: dashed; color: var(--muted); }
 .muted { color: var(--muted); font-weight: 400; font-size: 12px; }
 
@@ -341,6 +371,7 @@ header .spacer { flex: 1; }
 .spine .plate { width: 48px; padding: 5px 0 4px; font-size: 19px; }
 .spine .plate small { display: none; }
 .spine .plate { background: #050505; color: #fff; box-shadow: inset 0 0 0 1px #3a3a3a; }
+.spine .plate.rw { font-size: 11px; padding: 7px 0 6px; background: transparent; color: #cfcec9; box-shadow: inset 0 0 0 1px #555; letter-spacing: .05em; }
 /* 今月の1〜3位：点数まわりだけ 金・銀・銅 */
 .spine.r1 { --m: linear-gradient(135deg, #8a6a12 0%, #f7e08a 28%, #d4a72c 50%, #fff3b8 70%, #a67c16 100%); --mc: #e0b43a; --mg: rgba(245,196,0,.6); --mt: #1a1300; }
 .spine.r2 { --m: linear-gradient(135deg, #6f7378 0%, #f4f6f8 28%, #b4b9bf 50%, #ffffff 70%, #7d8288 100%); --mc: #c9ced4; --mg: rgba(220,226,232,.45); --mt: #15181b; }
@@ -414,6 +445,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     <div class="menu">
       <button class="btn" id="menuBtn" aria-label="メニュー">⋯</button>
       <div class="menu-list" id="menuList">
+        <button id="regMenuBtn">いつもの番組を登録・編集</button>
         <button id="addCatBtn">ジャンルを編集</button>
         <button id="syncMenuBtn">ネット保存の設定（GitHub）</button>
         <button id="exportBtn">バックアップを書き出す (JSON)</button>
@@ -445,6 +477,13 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <option value="doing">途中</option>
       <option value="want">気になる</option>
     </select>
+    <select id="kindFilter" aria-label="視聴の種類で絞り込み">
+      <option value="">すべての視聴</option>
+      <option value="first">🆕 初見</option>
+      <option value="rewatch">🔁 見直し</option>
+      <option value="regular">📺 いつもの番組</option>
+      <option value="nonregular">いつもの番組を除く</option>
+    </select>
     <select id="yearFilter" aria-label="年で絞り込み"><option value="">全ての年</option></select>
     <select id="sort">
       <option value="date">新しい順</option>
@@ -465,6 +504,15 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 <div class="overlay" id="editOverlay">
   <div class="modal">
     <h2 id="editTitle">記録する</h2>
+    <div class="field">
+      <label>視聴の種類</label>
+      <div class="seg kind-seg" id="fKind">
+        <button type="button" data-kind="first">🆕 初見</button>
+        <button type="button" data-kind="rewatch">🔁 見直し</button>
+        <button type="button" data-kind="regular">📺 いつもの番組</button>
+      </div>
+      <div class="source" id="kindInfo"></div>
+    </div>
     <div class="row">
       <div class="field">
         <label>ジャンル</label>
@@ -504,7 +552,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <textarea id="fSummary" placeholder="「ネットから要約」で自動入力できます（自分で書いてもOK）" style="min-height:130px"></textarea>
       <div class="source" id="fSource"></div>
     </div>
-    <div class="field">
+    <div class="field" id="scoreField">
       <label>点数（100点満点）</label>
       <div class="score-input" id="scoreBox">
         <input type="range" id="fScoreRange" min="0" max="100" step="1" aria-label="点数スライダー">
@@ -527,6 +575,32 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 <!-- 詳細モーダル -->
 <div class="overlay" id="detailOverlay">
   <div class="modal" id="detailBody"></div>
+</div>
+
+<!-- いつもの番組モーダル -->
+<div class="overlay" id="regOverlay">
+  <div class="modal">
+    <h2>📺 いつもの番組</h2>
+    <p class="note">毎日・毎週見ている番組を登録すると、ホームの「いつもの番組」からワンタップで記録できます。点数はつけず、ランキングや本棚にも入りませんが、積み上げにはカウントされます。</p>
+    <div id="regList"></div>
+    <h3 class="reg-sub" id="regFormTitle">新しく登録</h3>
+    <div class="field"><label>番組名</label><input type="text" id="rTitle" placeholder="例：ラヴィット！"></div>
+    <div class="row">
+      <div class="field"><label>ジャンル</label><select id="rCategory"></select></div>
+      <div class="field"><label>放送局・時間（メモ・任意）</label><input type="text" id="rNote" placeholder="例：TBS 朝8時"></div>
+    </div>
+    <div class="field">
+      <label>見る曜日</label>
+      <div class="dow-pick" id="rDays"></div>
+      <div class="dow-presets"><button type="button" class="link" data-preset="weekday">平日</button><button type="button" class="link" data-preset="all">毎日</button><button type="button" class="link" data-preset="weekend">土日</button></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="regCancelEdit" hidden>編集をやめる</button>
+      <span class="spacer" style="flex:1"></span>
+      <button class="btn" id="regClose">閉じる</button>
+      <button class="btn primary" id="regSave">登録</button>
+    </div>
+  </div>
 </div>
 
 <!-- ジャンル編集モーダル -->
@@ -584,6 +658,12 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     { name: 'その他', icon: '📝' },
   ];
   const STATUS = { done: '見た・読んだ', doing: '途中', want: '気になる' };
+  // 視聴の種類：初見だけ点数をつけてランキングに入る。見直し・いつもの番組は積み上げにだけカウント
+  const KIND = { first: '🆕 初見', rewatch: '🔁 見直し', regular: '📺 いつもの番組' };
+  const kindOf = e => e.kind || 'first';
+  const kindChip = e => kindOf(e) === 'first' ? '' : `<span class="chip kind ${kindOf(e)}">${KIND[kindOf(e)]}</span>`;
+  const REG_KEY = 'inputbook.regulars.v1';    // いつもの番組 [{ id, title, category, days:[0-6], note }]
+  const REGS_AT_KEY = 'inputbook.regsAt.v1';  // いつもの番組を最後に変えた時刻
 
   // ---------- storage ----------
   const load = (k, fallback) => {
@@ -596,7 +676,10 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   };
   let entries = load(STORE_KEY, []);
   let cats = load(CAT_KEY, DEFAULT_CATS);
-  const persist = () => { save(STORE_KEY, entries); save(CAT_KEY, cats); scheduleSync(); };
+  let regs = load(REG_KEY, []);
+  let regsAt = load(REGS_AT_KEY, 0);
+  const persist = () => { save(STORE_KEY, entries); save(CAT_KEY, cats); save(REG_KEY, regs); scheduleSync(); };
+  function markRegs() { regsAt = Date.now(); save(REGS_AT_KEY, regsAt); }
   // 星5段階（0〜5）→ 100点満点へ移行。0 は「未採点」だったので null にする
   const toHundred = list => list.forEach(e => { e.score = e.score > 0 ? Math.round(e.score * 20) : null; });
   if (storageOK && load('inputbook.scoreScale', 5) !== 100) {
@@ -625,6 +708,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   let formScore = null;
   let formImage = '';
   let formSourceUrl = '';
+  let formKind = 'first';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
   const catIcon = name => (cats.find(c => c.name === name) || {}).icon || '📝';
@@ -671,11 +755,13 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const q = $('search').value.trim().toLowerCase();
     const st = $('statusFilter').value;
     const yr = $('yearFilter').value;
+    const kf = $('kindFilter').value;
     const sort = $('sort').value;
     let list = entries.filter(e =>
       (currentTab === 'all' || e.category === currentTab) &&
       (!st || e.status === st) &&
       (!yr || entryYear(e) === yr) &&
+      (!kf || (kf === 'nonregular' ? kindOf(e) !== 'regular' : kindOf(e) === kf)) &&
       (!q || [e.title, e.review, e.summary].join(' ').toLowerCase().includes(q))
     );
     list.sort((a, b) => {
@@ -694,9 +780,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
         <div class="top">
           ${e.image ? `<img class="thumb" src="${esc(e.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="thumb">${catIcon(e.category)}</div>`}
           <div class="meta">
-            <div class="chips"><span class="chip cat">${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span></div>
+            <div class="chips"><span class="chip cat">${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span>${kindChip(e)}</div>
             <h3>${esc(e.title)}</h3>
-            <div>${scoreHTML(e.score)}</div>
+            <div>${kindOf(e) === 'first' ? scoreHTML(e.score) : ''}</div>
             <div class="date">${esc(dateLabel(e))}</div>
           </div>
         </div>
@@ -748,6 +834,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     $('fSummary').value = entry ? entry.summary || '' : '';
     $('fReview').value = entry ? entry.review || '' : '';
     formScore = entry && hasScore(entry) ? entry.score : null;
+    setKind(entry ? kindOf(entry) : 'first');
     formImage = entry ? entry.image || '' : '';
     lastWiki = null;
     setSource(entry ? entry.sourceUrl : '');
@@ -759,6 +846,30 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     setTimeout(() => $('fTitle').focus(), 50);
   }
   function closeEdit() { $('editOverlay').classList.remove('open'); }
+
+  // 視聴の種類（初見 / 見直し / いつもの番組）
+  function setKind(k) {
+    formKind = k;
+    $('fKind').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.kind === k));
+    $('scoreField').hidden = k !== 'first';
+    updateKindInfo();
+  }
+  const sameTitle = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  function updateKindInfo() {
+    const box = $('kindInfo');
+    if (formKind === 'rewatch') { box.textContent = '見直しは点数をつけず、ランキングにも入りません（積み上げにはカウントされます）'; return; }
+    if (formKind === 'regular') { box.innerHTML = 'いつもの番組は点数をつけず、ランキングや本棚にも入りません（積み上げにはカウントされます）。毎週見る番組は <button type="button" class="link" data-open-regs="1">いつもの番組に登録</button> すると、ホームからワンタップで記録できます'; return; }
+    // 初見で、前にも同じタイトルを記録していたら「見直し」をすすめる
+    const t = $('fTitle').value;
+    const prev = t.trim() && entries.find(e => e.id !== editingId && kindOf(e) === 'first' && e.status !== 'want' && sameTitle(e.title, t));
+    box.innerHTML = prev ? `この作品は前にも記録があります（${esc(keyDate(prev))}${hasScore(prev) ? `・${prev.score}点` : ''}） → <button type="button" class="link" data-kind-set="rewatch">見直しにする</button>` : '';
+  }
+  $('fKind').addEventListener('click', ev => { const k = ev.target.closest('[data-kind]')?.dataset.kind; if (k) setKind(k); });
+  $('kindInfo').addEventListener('click', ev => {
+    if (ev.target.closest('[data-kind-set]')) setKind('rewatch');
+    if (ev.target.closest('[data-open-regs]')) openRegs($('fTitle').value.trim(), $('fCategory').value);
+  });
+  $('fTitle').addEventListener('input', () => { if (formKind === 'first') updateKindInfo(); });
 
   function updateRangeInfo() {
     const a = $('fDate').value, b = $('fEndDate').value;
@@ -780,11 +891,13 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       endDate: $('fEndDate').value || '',
       summary: $('fSummary').value.trim(),
       review: $('fReview').value.trim(),
-      score: formScore,
+      kind: formKind,
+      score: formKind === 'first' ? formScore : null,  // 点数は初見だけ
       image: formImage,
       sourceUrl: formSourceUrl,
       searchHint: $('fHint').value.trim(),
     };
+    if (formKind === 'regular') { const r = regs.find(r => sameTitle(r.title, title)); if (r) data.regularId = r.id; }
     if (editingId) {
       const i = entries.findIndex(e => e.id === editingId);
       if (i >= 0) entries[i] = { ...entries[i], ...data, updatedAt: Date.now() };
@@ -1018,9 +1131,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <div class="detail-head">
         ${e.image ? `<img src="${esc(e.image)}" alt="" referrerpolicy="no-referrer">` : ''}
         <div>
-          <div class="chips"><span class="chip cat">${catIcon(e.category)} ${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span></div>
+          <div class="chips"><span class="chip cat">${catIcon(e.category)} ${esc(e.category)}</span><span class="chip">${STATUS[e.status] || ''}</span>${kindChip(e)}</div>
           <h2>${esc(e.title)}</h2>
-          <div>${scoreHTML(e.score)}</div>
+          <div>${kindOf(e) === 'first' ? scoreHTML(e.score) : '<span class="score-num">点数なし（ランキング対象外）</span>'}</div>
           <div class="date">${esc(dateLabel(e))}</div>
         </div>
       </div>
@@ -1246,7 +1359,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 
   // 点数の高い順。同点は同じ順位（例：1, 2, 2, 4）
   function ranked(list) {
-    const sorted = list.filter(hasScore).sort((a, b) => b.score - a.score || keyDate(b).localeCompare(keyDate(a)));
+    const sorted = list.filter(e => hasScore(e) && kindOf(e) === 'first').sort((a, b) => b.score - a.score || keyDate(b).localeCompare(keyDate(a)));
     let prev = null, rank = 0;
     return sorted.map((e, i) => { if (e.score !== prev) { rank = i + 1; prev = e.score; } return { e, rank }; });
   }
@@ -1330,8 +1443,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   // 本棚の1冊：すべて同じ大きさの背表紙。タイトルは文字の大きさと列数を調整して全部見せる
   // rank：今月の1〜3位なら順位（金色で飾る）
   function bookHTML(e, rank) {
-    const sc = hasScore(e);
-    const plate = sc ? `<span class="plate">${e.score}</span>` : '';
+    const rw = kindOf(e) === 'rewatch';
+    const sc = hasScore(e) && !rw;
+    const plate = sc ? `<span class="plate">${e.score}</span>` : rw ? '<span class="plate rw">見直し</span>' : '';
     let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const top = e.image
       ? `<img class="sp-img" src="${esc(e.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
@@ -1349,7 +1463,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       gfs = Math.min(...gLines.map(fit));
     }
     const k = 1.16, colW = 1.4;                                   // 1文字の縦の長さ・1列の横幅（文字サイズ比）
-    const room = SPINE_H - (sc ? 92 : 64) - 15 - (gLines.length > 1 ? gfs + 2 : 0) - (e.image ? 20 : 0) - (rank ? 16 : 0);   // タイトルに使える縦の長さ
+    const room = SPINE_H - (sc || rw ? 92 : 64) - 15 - (gLines.length > 1 ? gfs + 2 : 0) - (e.image ? 20 : 0) - (rank ? 16 : 0);   // タイトルに使える縦の長さ
     const inner = SPINE_W - 12;                                   // タイトルに使える横幅
     const chars = t => [...t].length || 1;
     const len = chars(e.title);
@@ -1368,9 +1482,124 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     // ③ 自然に折り返して列を増やす
     for (let f = 15; f >= 9 && !fs; f--) if (len <= per(f) * maxCols(f)) fs = f;
     if (!fs) fs = 9;
-    return `<span class="spine ${sc ? '' : 'noscore'} ${rank ? 'ranked-book r' + rank : ''} ${gLines.length > 1 ? 'g2' : ''}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
+    return `<span class="spine ${sc || rw ? '' : 'noscore'} ${rank ? 'ranked-book r' + rank : ''} ${gLines.length > 1 ? 'g2' : ''}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
       ${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${rank ? `<span class="rank-tag" title="今月の${rank}位">${rank}位</span>` : ''}${plate}<span class="sp-g" style="font-size:${gfs}px">${gLines.map(esc).join('<br>')}</span></span>`;
   }
+
+  // ---------- いつもの番組 ----------
+  const DOW_ORDER = [1, 2, 3, 4, 5, 6, 0];          // 月〜日（getDay の番号）
+  const DOW_JA = ['日', '月', '火', '水', '木', '金', '土'];
+  function daysLabel(days = []) {
+    const d = [...days].sort(), k = d.join();
+    if (d.length === 7) return '毎日';
+    if (k === '1,2,3,4,5') return '平日';
+    if (k === '0,6') return '土日';
+    if (!d.length) return '曜日なし';
+    return DOW_ORDER.filter(x => d.includes(x)).map(x => DOW_JA[x]).join('・');
+  }
+  const regEntries = r => entries.filter(e => e.regularId === r.id && kindOf(e) === 'regular');
+  const regToday = r => regEntries(r).find(e => keyDate(e) === today());
+
+  function regSectionHTML(L) {
+    const now = new Date(), dow = now.getDay(), thisM = today().slice(0, 7);
+    const head = `<div class="sec-head"><h2>📺 いつもの番組</h2><button class="link" data-go="regs">登録・編集 ›</button></div>`;
+    if (!regs.length) return `<section class="home-sec">${head}<div class="reg-empty">
+      <span>毎日・毎週見ている番組（ラヴィット！など）を登録すると、ここからワンタップで「見た」を記録できます。</span>
+      <button class="btn small primary" data-go="regs">＋ 番組を登録</button></div></section>`;
+    const monthN = r => regEntries(r).filter(e => keyDate(e).startsWith(thisM)).length;
+    const todays = regs.filter(r => (r.days || []).includes(dow)), others = regs.filter(r => !(r.days || []).includes(dow));
+    const card = r => { const done = !!regToday(r); return `<button class="reg-card ${done ? 'done' : ''}" data-reg="${r.id}">
+        <span class="chk">✓</span>
+        <span class="rm"><b>${esc(r.title)}</b><span class="muted">${catIcon(r.category)} ${esc(daysLabel(r.days))}${r.note ? ' ・ ' + esc(r.note) : ''}</span></span>
+        <span class="cnt"><b>${monthN(r)}</b>今月</span></button>`; };
+    return `<section class="home-sec">${head}
+      ${todays.length ? `<div class="reg-grid">${todays.map(card).join('')}</div>` : `<p class="muted" style="margin:0 0 4px">今日（${DOW_JA[dow]}曜）の番組はありません</p>`}
+      ${others.length ? `<div class="reg-others"><span class="lbl">ほかの日の番組も今日見たら：</span>${others.map(r =>
+        `<button class="reg-chip ${regToday(r) ? 'done' : ''}" data-reg="${r.id}">${regToday(r) ? '✓ ' : ''}${esc(r.title)}</button>`).join('')}</div>` : ''}
+    </section>`;
+  }
+
+  // ワンタップ：今日の分を記録／もう一度押すと取り消し
+  function toggleRegular(id) {
+    const r = regs.find(x => x.id === id); if (!r) return;
+    const ex = regToday(r);
+    if (ex) {
+      entries = entries.filter(e => e.id !== ex.id); markDeleted(ex.id);
+      persist(); renderAll(); toast(`「${r.title}」の今日の記録を取り消しました`);
+      return;
+    }
+    const t = today();
+    entries.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), createdAt: Date.now(), updatedAt: Date.now(),
+      title: r.title, category: r.category, status: 'done', kind: 'regular', regularId: r.id,
+      date: t, endDate: '', summary: '', review: '', score: null, image: '', sourceUrl: '', searchHint: '' });
+    persist(); renderAll();
+    toast(`「${r.title}」を記録しました（今月${regEntries(r).filter(e => keyDate(e).startsWith(t.slice(0, 7))).length}回目）`);
+  }
+
+  // 登録・編集モーダル
+  let regEditing = null, regDays = [];
+  function renderRegDays() {
+    $('rDays').innerHTML = DOW_ORDER.map(d => `<button type="button" data-d="${d}" class="${regDays.includes(d) ? 'on' : ''}">${DOW_JA[d]}</button>`).join('');
+  }
+  function renderRegList() {
+    $('regList').innerHTML = regs.length ? regs.map(r => `<div class="reg-row">
+        <span class="rm"><b>${catIcon(r.category)} ${esc(r.title)}</b><span class="muted">${esc(daysLabel(r.days))}${r.note ? ' ・ ' + esc(r.note) : ''} ・ これまで${regEntries(r).length}回</span></span>
+        <button class="btn small" data-reg-edit="${r.id}">編集</button>
+        <button class="btn small danger" data-reg-del="${r.id}">削除</button></div>`).join('')
+      : '<p class="muted">まだ登録がありません。下から登録してください。</p>';
+  }
+  function resetRegForm(title = '', category = '') {
+    regEditing = null; regDays = [1, 2, 3, 4, 5];
+    $('rTitle').value = title; $('rNote').value = '';
+    $('rCategory').innerHTML = cats.map(c => `<option ${c.name === (category || (cats.find(c => c.name === 'テレビ') || cats[0]).name) ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    $('regFormTitle').textContent = '新しく登録'; $('regSave').textContent = '登録'; $('regCancelEdit').hidden = true;
+    renderRegDays();
+  }
+  function openRegs(title = '', category = '') {
+    $('menuList').classList.remove('open');
+    resetRegForm(title, category); renderRegList();
+    $('regOverlay').classList.add('open');
+    setTimeout(() => $('rTitle').focus(), 50);
+  }
+  $('regMenuBtn').onclick = () => openRegs();
+  $('regClose').onclick = () => $('regOverlay').classList.remove('open');
+  $('regCancelEdit').onclick = () => resetRegForm();
+  $('rDays').addEventListener('click', ev => {
+    const d = ev.target.closest('[data-d]')?.dataset.d; if (d === undefined) return;
+    const n = +d; regDays = regDays.includes(n) ? regDays.filter(x => x !== n) : [...regDays, n]; renderRegDays();
+  });
+  document.querySelector('.dow-presets').addEventListener('click', ev => {
+    const p = ev.target.closest('[data-preset]')?.dataset.preset; if (!p) return;
+    regDays = p === 'weekday' ? [1, 2, 3, 4, 5] : p === 'weekend' ? [6, 0] : [0, 1, 2, 3, 4, 5, 6]; renderRegDays();
+  });
+  $('regList').addEventListener('click', ev => {
+    const ed = ev.target.closest('[data-reg-edit]')?.dataset.regEdit;
+    const del = ev.target.closest('[data-reg-del]')?.dataset.regDel;
+    if (ed) {
+      const r = regs.find(x => x.id === ed); if (!r) return;
+      regEditing = r.id; regDays = [...(r.days || [])];
+      $('rTitle').value = r.title; $('rNote').value = r.note || '';
+      $('rCategory').innerHTML = cats.map(c => `<option ${c.name === r.category ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+      $('regFormTitle').textContent = `「${r.title}」を編集`; $('regSave').textContent = '変更を保存'; $('regCancelEdit').hidden = false;
+      renderRegDays(); $('rTitle').focus();
+    }
+    if (del) {
+      const r = regs.find(x => x.id === del); if (!r) return;
+      if (!confirm(`「${r.title}」をいつもの番組から外しますか？\n（これまでの記録は消えません）`)) return;
+      regs = regs.filter(x => x.id !== del); markRegs(); persist(); renderRegList(); renderAll();
+    }
+  });
+  $('regSave').onclick = () => {
+    const title = $('rTitle').value.trim();
+    if (!title) { toast('番組名を入力してください'); $('rTitle').focus(); return; }
+    if (!regDays.length) { toast('見る曜日を選んでください'); return; }
+    const data = { title, category: $('rCategory').value, note: $('rNote').value.trim(), days: [...regDays].sort() };
+    if (regEditing) { const r = regs.find(x => x.id === regEditing); if (r) Object.assign(r, data); }
+    else regs.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), ...data });
+    markRegs(); persist(); renderAll(); renderRegList();
+    toast(regEditing ? '変更しました' : `「${title}」を登録しました`);
+    resetRegForm();
+  };
 
   // 背表紙のタイトルが実際にはみ出していたら、収まるまで文字を小さくする（計算のズレの保険）
   function fitSpines() {
@@ -1422,10 +1651,12 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       }).join('')}</div></section>` : '';
 
     // ③ 本棚（今月 と それまで）
-    const thisItems = mList.slice().sort((a, b) => a.date.localeCompare(b.date));
-    const pastItems = L.filter(e => e.date < thisM + '-01').sort((a, b) => b.date.localeCompare(a.date));
+    const onShelf = e => kindOf(e) !== 'regular';  // いつもの番組は本棚に並べない
+    const thisItems = mList.filter(onShelf).sort((a, b) => a.date.localeCompare(b.date));
+    const pastItems = L.filter(e => onShelf(e) && e.date < thisM + '-01').sort((a, b) => b.date.localeCompare(a.date));
     // 今月の1〜3位（同点は同じ順位）
-    const rankOf = e => hasScore(e) ? 1 + thisItems.filter(x => hasScore(x) && x.score > e.score).length : 0;
+    const rankable = e => hasScore(e) && kindOf(e) === 'first';
+    const rankOf = e => rankable(e) ? 1 + thisItems.filter(x => rankable(x) && x.score > e.score).length : 0;
     const shelf = (label, sub, items, empty, withRank) => `<div class="shelf">
         <div class="shelf-label">${label}<span class="muted">${sub} ・ ${items.length}作品</span></div>
         <div class="shelf-row">${items.length ? items.map(e => { const r = withRank ? rankOf(e) : 0; return bookHTML(e, r && r <= 3 ? r : 0); }).join('') : `<span class="shelf-empty">${empty}</span>`}</div>
@@ -1450,7 +1681,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
         : '<span class="muted">見たい作品を「気になる」で記録すると、ここに並びます。</span>'}</div></section>`;
 
     requestAnimationFrame(fitSpines);
-    $('home').innerHTML = hero + doingSec + shelfSec + statSec + wantSec;
+    $('home').innerHTML = hero + regSectionHTML(L) + doingSec + shelfSec + statSec + wantSec;
   }
 
   // 「見終わった」：状態を完了にして、期間なら今日を終了日に。続けて点数・感想を入力
@@ -1467,6 +1698,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 
   $('home').addEventListener('click', ev => {
     const t = ev.target;
+    const rg = t.closest('[data-reg]')?.dataset.reg;
+    if (rg) { toggleRegular(rg); return; }
+    if (t.closest('[data-go="regs"]')) { openRegs(); return; }
     const fin = t.closest('[data-finish]')?.dataset.finish;
     if (fin) { finishEntry(fin); return; }
     const go = t.closest('[data-go]')?.dataset.go;
@@ -1585,17 +1819,20 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const map = new Map();
     for (const e of [...(a.entries || []), ...(b.entries || [])]) { const cur = map.get(e.id); if (!cur || stamp(cur) < stamp(e)) map.set(e.id, e); }
     const useA = (a.catsAt || 0) >= (b.catsAt || 0);
+    const useRA = (a.regsAt || 0) >= (b.regsAt || 0);
     return {
       entries: [...map.values()].filter(e => !(del.get(e.id) >= stamp(e))),
       cats: (useA ? a.cats : b.cats) || a.cats || b.cats,
       catsAt: Math.max(a.catsAt || 0, b.catsAt || 0),
+      regs: (useRA ? a.regs : b.regs) || a.regs || b.regs || [],
+      regsAt: Math.max(a.regsAt || 0, b.regsAt || 0),
       deleted: [...del].map(([id, at]) => ({ id, at })),
     };
   }
   // 中身が同じかを比べるための正規化（キーの順番や並び順の違いを無視）
   const canon = d => JSON.stringify({
     entries: [...d.entries].sort((x, y) => x.id < y.id ? -1 : 1),
-    cats: d.cats, catsAt: d.catsAt || 0,
+    cats: d.cats, catsAt: d.catsAt || 0, regs: d.regs || [], regsAt: d.regsAt || 0,
     deleted: [...(d.deleted || [])].sort((x, y) => x.id < y.id ? -1 : 1),
   }, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map(x => [x, v[x]])) : v);
 
@@ -1644,9 +1881,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   }
 
   function applyMerged(m) {
-    const changed = canon(m) !== canon({ entries, cats, catsAt, deleted });
-    entries = m.entries; cats = m.cats; catsAt = m.catsAt; deleted = m.deleted;
-    save(STORE_KEY, entries); save(CAT_KEY, cats); save(CATS_AT_KEY, catsAt); save(DEL_KEY, deleted);
+    const changed = canon(m) !== canon({ entries, cats, catsAt, deleted, regs, regsAt });
+    entries = m.entries; cats = m.cats; catsAt = m.catsAt; deleted = m.deleted; regs = m.regs || []; regsAt = m.regsAt || 0;
+    save(STORE_KEY, entries); save(CAT_KEY, cats); save(CATS_AT_KEY, catsAt); save(DEL_KEY, deleted); save(REG_KEY, regs); save(REGS_AT_KEY, regsAt);
     if (changed) renderAll();
   }
 
@@ -1679,7 +1916,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     try {
       for (let attempt = 0; ; attempt++) {
         const { data, sha } = await pullRemote(cfg);
-        const local = { entries, cats, catsAt, deleted };
+        const local = { entries, cats, catsAt, deleted, regs, regsAt };
         const merged = data ? mergeData(local, data) : local;
         applyMerged(merged);
         if (data && canon(merged) === canon(data)) break;  // ネット側と同じなら書き込み不要
@@ -1759,7 +1996,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   $('list').onclick = ev => {
     const c = ev.target.closest('.card'); if (c) openDetail(c.dataset.id);
   };
-  ['search', 'statusFilter', 'yearFilter', 'sort'].forEach(id => $(id).addEventListener('input', renderList));
+  ['search', 'statusFilter', 'kindFilter', 'yearFilter', 'sort'].forEach(id => $(id).addEventListener('input', renderList));
   ['editOverlay', 'detailOverlay', 'catOverlay', 'syncOverlay'].forEach(id => $(id).addEventListener('mousedown', ev => {
     if (ev.target.id === id) $(id).classList.remove('open');
   }));
@@ -1773,7 +2010,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   $('addCatBtn').onclick = openCatManager;
 
   $('exportBtn').onclick = () => {
-    const blob = new Blob([JSON.stringify({ version: 2, scoreScale: 100, cats, entries }, null, 2)], { type: 'application/json' });
+    const blob = new Blob([JSON.stringify({ version: 2, scoreScale: 100, cats, entries, regs }, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `エンタメインプット帳_${today()}.json`;
@@ -1788,6 +2025,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       if (!Array.isArray(data.entries)) throw 0;
       if (!confirm(`${data.entries.length}件の記録を読み込みます。今のデータは上書きされます。よろしいですか？`)) return;
       entries = data.entries; if (Array.isArray(data.cats)) cats = data.cats;
+      if (Array.isArray(data.regs)) { regs = data.regs; markRegs(); }
       entries.forEach(e => { e.updatedAt = Date.now(); }); markCats();  // 読み込んだ内容を最新として扱う
       if (data.scoreScale !== 100) toHundred(entries);  // 星5段階の頃のバックアップ
       persist(); renderAll(); toast('読み込みました');
