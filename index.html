@@ -347,11 +347,11 @@ header .spacer { flex: 1; }
 .spine.r3 { --m: linear-gradient(135deg, #6b3a17 0%, #f0b88a 28%, #b8713d 50%, #f6caa2 70%, #7a4420 100%); --mc: #c27c48; --mg: rgba(214,130,70,.5); --mt: #1e0e03; }
 .spine.ranked-book::after { background: var(--mc); height: 1.5px; bottom: 64px; box-shadow: 0 0 6px var(--mg); }
 .spine.ranked-book .plate { background: var(--m); color: var(--mt); box-shadow: 0 0 0 1px var(--mc), 0 0 12px var(--mg); text-shadow: 0 1px 0 rgba(255,255,255,.45); }
-.rank-tag { position: absolute; left: 50%; bottom: 55px; transform: translateX(-50%); z-index: 1; white-space: nowrap;
+.rank-tag { flex: none; margin: 2px 0 -1px; white-space: nowrap;
   font-size: 10px; font-weight: 900; letter-spacing: .06em; line-height: 1; padding: 3px 7px; border-radius: 999px;
   background: var(--m); color: var(--mt); box-shadow: 0 0 0 1.5px #0b0b0b, 0 0 8px var(--mg); }
 .spine.g2::after { transform: translateY(-11px); }
-.spine.g2 .rank-tag { bottom: 66px; }
+.spine.ranked-book::after { display: none; }
 .spine.r1 .rank-tag::before { content: "👑 "; }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .want-chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1369,8 +1369,17 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     for (let f = 15; f >= 9 && !fs; f--) if (len <= per(f) * maxCols(f)) fs = f;
     if (!fs) fs = 9;
     return `<span class="spine ${sc ? '' : 'noscore'} ${rank ? 'ranked-book r' + rank : ''} ${gLines.length > 1 ? 'g2' : ''}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
-      ${rank ? `<span class="rank-tag" title="今月の${rank}位">${rank}位</span>` : ''}${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${plate}<span class="sp-g" style="font-size:${gfs}px">${gLines.map(esc).join('<br>')}</span></span>`;
+      ${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${rank ? `<span class="rank-tag" title="今月の${rank}位">${rank}位</span>` : ''}${plate}<span class="sp-g" style="font-size:${gfs}px">${gLines.map(esc).join('<br>')}</span></span>`;
   }
+
+  // 背表紙のタイトルが実際にはみ出していたら、収まるまで文字を小さくする（計算のズレの保険）
+  function fitSpines() {
+    document.querySelectorAll('#home .sp-t').forEach(t => {
+      let f = parseFloat(t.style.fontSize) || 14;
+      while (f > 7 && (t.scrollHeight > t.clientHeight + 1 || t.scrollWidth > t.clientWidth + 1)) { f -= .5; t.style.fontSize = f + 'px'; }
+    });
+  }
+  if (document.fonts?.ready) document.fonts.ready.then(() => { if (view === 'home') renderHome(); });
 
   function renderHome() {
     const L = allLogged(), now = new Date(), t = today();
@@ -1440,6 +1449,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <div class="chips-wrap">${want.length ? want.slice(0, 12).map(e => `<button class="want-chip" data-id="${e.id}">${catIcon(e.category)} ${esc(e.title)}</button>`).join('')
         : '<span class="muted">見たい作品を「気になる」で記録すると、ここに並びます。</span>'}</div></section>`;
 
+    requestAnimationFrame(fitSpines);
     $('home').innerHTML = hero + doingSec + shelfSec + statSec + wantSec;
   }
 
