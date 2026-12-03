@@ -176,6 +176,20 @@ header .spacer { flex: 1; }
 .chip.kind { background: transparent; box-shadow: inset 0 0 0 1px var(--border); color: var(--text); }
 .chip.kind.regular { color: var(--accent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent); }
 /* いつもの番組 */
+.oneshot-row { display: grid; grid-template-columns: 1fr 140px 150px auto; gap: 8px; }
+.oneshot-row input, .oneshot-row select, .guide-search input { border: 1px solid var(--border); background: var(--bg); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.os-item { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.os-item:last-child { border-bottom: none; }
+.os-item .d { color: var(--accent); font-weight: 700; width: 64px; flex: none; }
+.os-item .t { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.os-item .x { border: none; background: none; color: var(--muted); cursor: pointer; font-size: 16px; padding: 2px 6px; }
+.os-item .x:hover { color: #ff6b5e; }
+#osList:not(:empty) { margin-top: 10px; }
+.guide-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-links .btn { text-decoration: none; color: var(--text); }
+.guide-search { display: flex; gap: 8px; margin-top: 10px; }
+.guide-search input { flex: 1; }
+.wk-name a { color: var(--accent); text-decoration: none; font-size: 11px; margin-left: 2px; }
 .wk-scroll { overflow-x: auto; }
 .wk { display: grid; grid-template-columns: minmax(104px, 1.8fr) repeat(7, minmax(36px, 1fr)) 46px; gap: 4px; align-items: center; min-width: 420px; }
 .wk-h { text-align: center; font-size: 11px; color: var(--muted); line-height: 1.2; padding: 2px 0; border-radius: 8px; }
@@ -453,6 +467,9 @@ header .spacer { flex: 1; }
   #viewSwitch { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
   #viewSwitch button { padding: 6px 1px; font-size: 11px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.2; }
   #viewSwitch .vi { font-size: 16px; }
+  .oneshot-row { grid-template-columns: 1fr 1fr; }
+  .oneshot-row #osTitle { grid-column: 1 / -1; }
+  .oneshot-row #osSave { grid-column: 1 / -1; }
   .hero .plus { font-size: 10px; padding: 1px 6px; }
   .wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 34px; min-width: 0; gap: 4px 3px; }
   .wk > span:first-child { display: none; }
@@ -571,6 +588,30 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       </div>
       <p class="note" style="margin:6px 0 10px">見た日のマスをタップすると記録されます（もう一度タップで取り消し）。<span class="wk-legend"><i class="sched"></i>放送日</span><span class="wk-legend"><i class="done">✓</i>見た</span></p>
       <div id="regWeek"></div>
+    </section>
+    <section class="panel" id="oneshotPanel">
+      <h3 class="panel-title">⚡ 単発で記録 <span class="muted">特番など、登録しない番組を1回だけ記録</span></h3>
+      <div class="oneshot-row">
+        <input type="text" id="osTitle" placeholder="番組名（例：〇〇の特番）" aria-label="単発の番組名">
+        <select id="osCategory" aria-label="ジャンル"></select>
+        <input type="date" id="osDate" aria-label="見た日">
+        <button class="btn primary" id="osSave">記録</button>
+      </div>
+      <div id="osList"></div>
+    </section>
+    <section class="panel">
+      <h3 class="panel-title">📡 番組表を見る <span class="muted">別のタブで開きます</span></h3>
+      <div class="guide-links">
+        <a class="btn" href="https://bangumi.org/epg/td" target="_blank" rel="noopener">📺 地デジ番組表</a>
+        <a class="btn" href="https://bangumi.org/epg/bs" target="_blank" rel="noopener">🛰️ BS番組表</a>
+        <a class="btn" href="https://www.nhk.jp/timetable/" target="_blank" rel="noopener">NHK 番組表</a>
+        <a class="btn" href="https://tver.jp/" target="_blank" rel="noopener">▶ TVer（見逃し配信）</a>
+      </div>
+      <div class="guide-search">
+        <input type="search" id="guideQ" placeholder="番組名で放送予定を探す（例：ラヴィット）" aria-label="番組表で検索">
+        <button class="btn" id="guideGo">🔍 番組表で探す</button>
+      </div>
+      <p class="note" style="margin:8px 0 0">番組表は「番組表.Gガイド」（地域は東京）を開きます。登録した番組の「🔍 放送予定」からも直接探せます。</p>
     </section>
     <section class="panel" id="regFormPanel">
       <h3 class="panel-title" id="regFormTitle">＋ 番組を登録</h3>
@@ -1642,7 +1683,39 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     $('regFormPanel').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  const guideURL = q => `https://bangumi.org/search?q=${encodeURIComponent(q)}`;
+  $('guideGo').onclick = () => { const q = $('guideQ').value.trim(); window.open(q ? guideURL(q) : 'https://bangumi.org/epg/td', '_blank', 'noopener'); };
+  $('guideQ').addEventListener('keydown', ev => { if (ev.key === 'Enter') $('guideGo').click(); });
+
+  // 単発：登録していない番組を1回だけ「いつもの」として記録（点数なし・ランキング外）
+  function renderOneshot() {
+    const def = (cats.find(c => c.name === 'テレビ') || cats[0]).name, cur = $('osCategory').value || def;
+    $('osCategory').innerHTML = cats.map(c => `<option ${c.name === cur ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    if (!$('osDate').value) $('osDate').value = today();
+    const a = ymd(regWeek), b = ymd(addDays(regWeek, 6));
+    const list = entries.filter(e => e.oneshot && keyDate(e) >= a && keyDate(e) <= b).sort((x, y) => keyDate(y).localeCompare(keyDate(x)));
+    $('osList').innerHTML = list.length ? `<div class="muted" style="margin-bottom:2px">この週の単発（${list.length}件）</div>` + list.map(e => { const d = parseYmd(keyDate(e));
+      return `<div class="os-item"><span class="d">${d.getMonth() + 1}/${d.getDate()}（${DOW_JA[d.getDay()]}）</span><span class="t">${catIcon(e.category)} ${esc(e.title)}</span><button class="x" data-os-del="${e.id}" aria-label="取り消し" title="取り消し">✕</button></div>`; }).join('') : '';
+  }
+  $('osSave').onclick = () => {
+    const title = $('osTitle').value.trim(), ds = $('osDate').value || today();
+    if (!title) { toast('番組名を入力してください'); $('osTitle').focus(); return; }
+    entries.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), createdAt: Date.now(), updatedAt: Date.now(),
+      title, category: $('osCategory').value, status: 'done', kind: 'regular', oneshot: true,
+      date: ds, endDate: '', summary: '', review: '', score: null, image: '', sourceUrl: '', searchHint: '' });
+    $('osTitle').value = ''; $('osDate').value = today();
+    if (ds < ymd(regWeek) || ds > ymd(addDays(regWeek, 6))) regWeek = weekStart(parseYmd(ds));
+    persist(); renderAll(); toast(`「${title}」を単発で記録しました`);
+  };
+  $('osTitle').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) $('osSave').click(); });
+  $('osList').addEventListener('click', ev => {
+    const id = ev.target.closest('[data-os-del]')?.dataset.osDel; if (!id) return;
+    const e = entries.find(x => x.id === id); if (!e || !confirm(`「${e.title}」の単発の記録を取り消しますか？`)) return;
+    entries = entries.filter(x => x.id !== id); markDeleted(id); persist(); renderAll(); toast('取り消しました');
+  });
+
   function renderRegsView() {
+    renderOneshot();
     const s = regWeek, e = addDays(s, 6), t = today();
     $('regWeekLabel').innerHTML = `${s.getMonth() + 1}/${s.getDate()} 〜 ${e.getMonth() + 1}/${e.getDate()}`;
     if (!regs.length) {
@@ -1653,7 +1726,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       let h = '<span></span>' + days.map(d => `<span class="wk-h ${ymd(d) === t ? 'today' : ''}">${DOW_JA[d.getDay()]}<b>${d.getDate()}</b></span>`).join('') + '<span class="wk-n">今月</span>';
       regs.forEach(r => {
         h += '<span class="wk-sep"></span>';
-        h += `<span class="wk-name" data-reg-edit="${r.id}" title="タップで編集"><b>${catIcon(r.category)} ${esc(r.title)}</b><span>${esc(daysLabel(r.days))}${r.note ? ' ・ ' + esc(r.note) : ''} ✎</span></span>`;
+        h += `<span class="wk-name" data-reg-edit="${r.id}" title="タップで編集"><b>${catIcon(r.category)} ${esc(r.title)}</b><span>${esc(daysLabel(r.days))}${r.note ? ' ・ ' + esc(r.note) : ''} ✎ <a href="${guideURL(r.title)}" target="_blank" rel="noopener" title="番組表で放送予定を探す">🔍 放送予定</a></span></span>`;
         h += days.map(d => {
           const ds = ymd(d), done = !!regOn(r, ds), sched = (r.days || []).includes(d.getDay()), fut = ds > t;
           return `<button class="wk-cell ${done ? 'done' : sched ? 'sched' : ''} ${fut ? 'future' : ''}" ${fut ? 'disabled' : ''} data-wk-reg="${r.id}" data-wk-day="${ds}" aria-label="${esc(r.title)} ${ds}${done ? ' 見た' : ''}">✓</button>`;
@@ -1667,6 +1740,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const t = ev.target;
     const wk = t.closest('[data-wk]')?.dataset.wk;
     if (wk !== undefined) { regWeek = +wk === 0 ? weekStart(new Date()) : addDays(regWeek, 7 * +wk); renderRegsView(); return; }
+    if (t.closest('a')) return;  // 番組表リンクはそのまま開く
     const cell = t.closest('[data-wk-reg]');
     if (cell && !cell.disabled) { setRegDay(cell.dataset.wkReg, cell.dataset.wkDay); return; }
     const ed = t.closest('[data-reg-edit]')?.dataset.regEdit;
