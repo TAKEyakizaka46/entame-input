@@ -208,14 +208,33 @@ header .spacer { flex: 1; }
 /* month */
 .month-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .dow { text-align: center; font-size: 12px; color: var(--muted); padding-bottom: 2px; }
-.mcell { min-height: 78px; border: 1px solid var(--border); border-radius: 10px; padding: 4px 5px; overflow: hidden; }
-.mcell.out { opacity: .3; }
+.mcell { min-height: 92px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 5px 6px; overflow: hidden; min-width: 0; }
+.mcell.out { opacity: .25; background: transparent; }
+.mcell.has { border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); cursor: pointer; }
 .mcell.today { outline: 2px solid var(--accent); outline-offset: -1px; }
-.mcell .d { font-size: 11px; color: var(--muted); }
-.mcell.lv3 .d, .mcell.lv4 .d { color: var(--on-accent); }
-.thumbs { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
-.th { width: 24px; height: 33px; border-radius: 4px; object-fit: cover; cursor: pointer; display: grid; place-items: center; font-size: 14px; background: color-mix(in srgb, var(--c, #999) 25%, var(--surface)); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+.mhead { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+.mcell .d { font-size: 12px; color: var(--muted); font-weight: 600; }
+.mcell.has .d { color: var(--text); }
+.mcount { background: var(--accent); color: var(--on-accent); border-radius: 999px; font-size: 11px; min-width: 18px; text-align: center; padding: 0 5px; line-height: 17px; }
+.mitems { display: flex; flex-direction: column; gap: 2px; }
+.mitem { display: flex; gap: 4px; align-items: center; font-size: 11.5px; line-height: 1.35; padding: 2px 4px; border-radius: 5px; background: var(--surface-2); cursor: pointer; min-width: 0; }
+.mitem span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mitem:hover { background: var(--accent-soft); color: var(--accent); }
 .more { font-size: 10px; color: var(--muted); align-self: center; }
+.th { width: 24px; height: 33px; border-radius: 4px; object-fit: cover; cursor: pointer; display: grid; place-items: center; font-size: 14px; background: color-mix(in srgb, var(--c, #999) 25%, var(--surface)); box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+/* month: 日付ごとの一覧 */
+.dlist { display: flex; gap: 14px; padding: 10px 6px; border-top: 1px solid var(--border); border-radius: 8px; transition: background .4s; }
+.dlist:first-of-type { border-top: none; }
+.dlist.flash { animation: flash 1.4s ease; }
+@keyframes flash { 0%, 40% { background: var(--accent-soft); } 100% { background: transparent; } }
+.dlist-date { width: 38px; flex: none; text-align: center; line-height: 1.1; }
+.dlist-date b { display: block; font-size: 22px; color: var(--accent); }
+.dlist-date span { font-size: 11px; color: var(--muted); }
+.dlist-items { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.drow { display: flex; gap: 10px; align-items: center; padding: 4px 6px; border-radius: 8px; cursor: pointer; }
+.drow:hover { background: var(--surface-2); }
+.drow-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.drow-t b { font-size: 14px; word-break: break-word; }
 
 /* year: stacked blocks */
 .stack { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 6px; align-items: end; }
@@ -319,8 +338,8 @@ header .spacer { flex: 1; }
 .spine::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 46px; height: 1px; background: color-mix(in srgb, var(--accent) 60%, transparent); }
 .spine.noscore::after { bottom: 10px; }
 .sp-ico { font-size: 16px; line-height: 1; filter: grayscale(1) brightness(1.4); opacity: .85; }
-.sp-t { writing-mode: vertical-rl; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 700; letter-spacing: .1em;
-  flex: 1; min-height: 0; margin-top: 4px; }
+.sp-t { writing-mode: vertical-rl; line-break: anywhere; overflow: hidden; font-weight: 700; letter-spacing: .1em; line-height: 1.35;
+  flex: 1; min-height: 0; margin-top: 4px; max-width: calc(100% - 8px); }
 /* 点数プレート */
 .plate { display: block; text-align: center; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; border-radius: 3px; }
 .plate small { font-weight: 600; margin-left: 1px; }
@@ -366,8 +385,11 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   .week { grid-template-columns: 1fr; }
   .day-col { min-height: 0; }
   .day-empty { padding: 0; text-align: left; }
-  .mcell { min-height: 56px; padding: 3px; }
-  .th { width: 18px; height: 25px; font-size: 11px; }
+  .month-grid { gap: 3px; }
+  .mcell { min-height: 54px; padding: 3px; border-radius: 7px; }
+  .mhead { flex-direction: column; align-items: center; gap: 2px; }
+  .mitems { display: none; }
+  .mcount { font-size: 12px; min-width: 22px; line-height: 20px; }
   .stack { gap: 2px; }
   .cat-row .cnt { display: none; }
 }
@@ -1089,14 +1111,22 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const start = weekStart(first), todayS = ymd(new Date());
     let cells = DOW.map(d => `<div class="dow">${d}</div>`).join('');
     for (let d = start; d <= last || d.getDay() !== 1; d = addDays(d, 1)) {
-      const k = ymd(d), items = byDay[k] || [], out = d.getMonth() !== m;
-      cells += `<div class="mcell lv${out ? 0 : heat(items.length)} ${out ? 'out' : ''} ${k === todayS ? 'today' : ''}">
-        <span class="d">${d.getDate()}</span>
-        <div class="thumbs">${items.slice(0, 4).map(e => thumb(e)).join('')}${items.length > 4 ? `<span class="more">+${items.length - 4}</span>` : ''}</div>
+      const k = ymd(d), out = d.getMonth() !== m, items = out ? [] : (byDay[k] || []);
+      cells += `<div class="mcell ${out ? 'out' : ''} ${items.length ? 'has' : ''} ${k === todayS ? 'today' : ''}" ${items.length ? `data-jump="${k}"` : ''}>
+        <div class="mhead"><span class="d">${d.getDate()}</span>${items.length ? `<b class="mcount">${items.length}</b>` : ''}</div>
+        <div class="mitems">${items.slice(0, 3).map(e => `<div class="mitem" data-id="${e.id}" title="${esc(e.title)}">${catIcon(e.category)}<span>${esc(e.title)}</span></div>`).join('')}${items.length > 3 ? `<div class="more">ほか${items.length - 3}件</div>` : ''}</div>
       </div>`;
     }
     const ml = inRange(list, first, last);
-    return `<div class="month-grid">${cells}</div><div class="side-panels">${genreBars(ml)}${bestOf(ml, `${m + 1}月`)}</div>`;
+    // その月に見たものを日付ごとに一覧で
+    const days = Object.keys(byDay).filter(k => k >= ymd(first) && k <= ymd(last)).sort();
+    const dayList = days.length ? `<div class="panel"><h3 class="panel-title">${m + 1}月に見た・読んだもの <span class="muted">${ml.length}作品</span></h3>
+      ${days.map(k => { const d = parseYmd(k); return `<div class="dlist" id="day-${k}">
+        <div class="dlist-date"><b>${d.getDate()}</b><span>${DOW[(d.getDay() + 6) % 7]}</span></div>
+        <div class="dlist-items">${byDay[k].map(e => `<div class="drow" data-id="${e.id}">${thumb(e, 'mini-th')}
+          <div class="drow-t"><b>${esc(e.title)}</b><span class="muted">${catIcon(e.category)} ${esc(e.category)}${e.status === 'doing' ? ' ・ 途中' : ''}</span></div>
+          ${hasScore(e) ? scoreHTML(e.score) : ''}</div>`).join('')}</div></div>`; }).join('')}</div>` : '';
+    return `<div class="month-grid">${cells}</div>${dayList}<div class="side-panels">${genreBars(ml)}${bestOf(ml, `${m + 1}月`)}</div>`;
   }
 
   function renderYear(list, byDay) {
@@ -1198,7 +1228,12 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const day = t.closest('[data-day]')?.dataset.day;
     if (day) { cal.mode = 'week'; cal.cursor = parseYmd(day); renderCalendar(); return; }
     const id = t.closest('[data-id]')?.dataset.id;
-    if (id) openDetail(id);
+    if (id) { openDetail(id); return; }
+    const jump = t.closest('[data-jump]')?.dataset.jump;  // 日付をタップ → 下の一覧のその日へ
+    if (jump) {
+      const el = document.getElementById('day-' + jump);
+      if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash'); }
+    }
   });
 
   // ---------- ランキング ----------
@@ -1298,12 +1333,28 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       return `<span class="book" data-id="${e.id}" title="${esc(e.title)}"><img src="${esc(e.image)}" alt="${esc(e.title)}" loading="lazy" referrerpolicy="no-referrer">${plate}</span>`;
     }
     let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
-    const height = 186 + h % 22;                          // 背の高さを少しずつ変えて本棚らしく
-    const room = height - (sc ? 92 : 64);                 // タイトルに使える縦の長さ
-    const len = [...e.title].length || 1;
-    const fs = Math.max(12, Math.min(16, Math.floor(room / (len * 1.06))));  // 1列に収まる文字サイズ（長すぎる時だけ…で省略）
-    return `<span class="spine ${sc ? '' : 'noscore'}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${height}px">
-      <span class="sp-ico">${catIcon(e.category)}</span><span class="sp-t" style="font-size:${fs}px">${esc(e.title)}</span>${plate}</span>`;
+    // タイトルを全部見せる：①背を高く → ②少し文字を小さく → ③それでも長ければスペースの所で2列に
+    const MAXH = 340, over = sc ? 92 : 64, room = MAXH - over, k = 1.12;
+    const chars = t => [...t].length || 1;
+    let parts = [e.title], fs = 15;
+    if (chars(e.title) * fs * k > room) {
+      fs = Math.max(12, Math.floor(room / (chars(e.title) * k)));
+      if (chars(e.title) * fs * k > room) {
+        const sp = [...e.title.matchAll(/[\s　・:：\-－〜~]/g)].map(m => m.index);
+        if (sp.length) {
+          const mid = e.title.length / 2, at = sp.reduce((x, y) => Math.abs(y - mid) < Math.abs(x - mid) ? y : x);
+          parts = [e.title.slice(0, at + 1).trim(), e.title.slice(at + 1).trim()].filter(Boolean);
+        }
+        fs = Math.max(12, Math.min(15, Math.floor(room / (Math.max(...parts.map(chars)) * k))));
+      }
+    }
+    const longest = Math.max(...parts.map(chars));
+    const cols = Math.max(parts.length, Math.ceil(longest * fs * k / room));
+    const height = Math.min(MAXH, Math.max(186 + h % 22, Math.ceil(longest * fs * k + over)));
+    const width = 50 + (cols - 1) * Math.ceil(fs * 1.4);
+    const titleHTML = parts.map(esc).join('<br>');
+    return `<span class="spine ${sc ? '' : 'noscore'}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${height}px;width:${width}px">
+      <span class="sp-ico">${catIcon(e.category)}</span><span class="sp-t" style="font-size:${fs}px">${titleHTML}</span>${plate}</span>`;
   }
 
   function renderHome() {
@@ -1346,16 +1397,15 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
           <button class="btn small finish" data-finish="${e.id}">✓ 見終わった</button></div></div>`;
       }).join('')}</div></section>` : '';
 
-    // ③ 本棚（今月・先月・先々月）
-    const shelves = [0, 1, 2].map(i => {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const items = inMonth(ym(d)).sort((a, b) => a.date.localeCompare(b.date));
-      const label = i === 0 ? '今月' : i === 1 ? '先月' : `${d.getMonth() + 1}月`;
-      return `<div class="shelf">
-        <div class="shelf-label">${label}<span class="muted">${d.getFullYear() !== now.getFullYear() ? d.getFullYear() + '年' : ''}${d.getMonth() + 1}月 ・ ${items.length}作品</span></div>
-        <div class="shelf-row">${items.length ? items.map(bookHTML).join('') : '<span class="shelf-empty">まだ何も並んでいません</span>'}</div>
+    // ③ 本棚（今月 と それまで）
+    const thisItems = mList.slice().sort((a, b) => a.date.localeCompare(b.date));
+    const pastItems = L.filter(e => e.date < thisM + '-01').sort((a, b) => b.date.localeCompare(a.date));
+    const shelf = (label, sub, items, empty) => `<div class="shelf">
+        <div class="shelf-label">${label}<span class="muted">${sub} ・ ${items.length}作品</span></div>
+        <div class="shelf-row">${items.length ? items.map(bookHTML).join('') : `<span class="shelf-empty">${empty}</span>`}</div>
         <div class="shelf-board"></div></div>`;
-    }).join('');
+    const shelves = shelf('今月', `${now.getMonth() + 1}月`, thisItems, '今月はまだ何も並んでいません')
+      + shelf('それまで', '新しい順', pastItems, 'まだ何も並んでいません');
     const shelfSec = `<section class="home-sec">
       <div class="sec-head"><h2>📚 わたしの本棚</h2><button class="link" data-go="cal">積み上げを見る ›</button></div>
       <div class="bookcase">${shelves}</div></section>`;
