@@ -353,6 +353,13 @@ header .spacer { flex: 1; }
 .hero b { font-size: clamp(30px, 6vw, 44px); line-height: 1; font-weight: 700; }
 .hero-main b { font-size: clamp(48px, 10vw, 72px); color: var(--accent); letter-spacing: -.02em; }
 .hero .unit { font-size: 13px; opacity: .9; }
+.hero .plus, .kpi .plus { display: inline-block; width: max-content; white-space: nowrap; font-size: 11.5px; font-weight: 600; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; margin-top: 4px; }
+.hero .plus { flex-basis: 100%; max-width: max-content; }
+.kpi .plus { margin: 2px 0 0; }
+.mreg { font-size: 10px; color: var(--accent); font-weight: 700; }
+.wk-regs { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--border); display: flex; flex-direction: column; gap: 2px; }
+.reg-mini { font-size: 11px; color: var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dreg { font-size: 12px; color: var(--accent); padding: 2px 6px; }
 .hero .diff { width: 100%; font-size: 12px; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 1px 10px; width: max-content; margin-top: 4px; }
 .home-sec { margin-top: 22px; }
 .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
@@ -422,6 +429,7 @@ header .spacer { flex: 1; }
   #viewSwitch { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; }
   #viewSwitch button { padding: 6px 1px; font-size: 11px; white-space: nowrap; display: flex; flex-direction: column; align-items: center; gap: 1px; line-height: 1.2; }
   #viewSwitch .vi { font-size: 16px; }
+  .hero .plus { font-size: 10px; padding: 1px 6px; }
   .wk { grid-template-columns: repeat(7, minmax(0, 1fr)) 34px; min-width: 0; gap: 4px 3px; }
   .wk > span:first-child { display: none; }
   .wk-name { grid-column: 1 / -1; flex-direction: row; align-items: baseline; gap: 8px; padding: 6px 2px 0; }
@@ -512,8 +520,6 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <option value="">すべての視聴</option>
       <option value="first">🆕 初見</option>
       <option value="rewatch">🔁 見直し</option>
-      <option value="regular">📺 いつもの番組</option>
-      <option value="nonregular">いつもの番組を除く</option>
     </select>
     <select id="yearFilter" aria-label="年で絞り込み"><option value="">全ての年</option></select>
     <select id="sort">
@@ -765,9 +771,9 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
 
   // ---------- render ----------
   function renderTabs() {
-    const counts = {};
-    entries.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
-    const tabs = [{ key: 'all', label: 'すべて', n: entries.length },
+    const counts = {}, main = entries.filter(e => kindOf(e) !== 'regular');  // いつもの番組は数に入れない
+    main.forEach(e => counts[e.category] = (counts[e.category] || 0) + 1);
+    const tabs = [{ key: 'all', label: 'すべて', n: main.length },
       ...cats.map(c => ({ key: c.name, label: `${c.icon} ${c.name}`, n: counts[c.name] || 0 }))];
     $('tabs').innerHTML = tabs.map(t =>
       `<button class="tab ${t.key === currentTab ? 'active' : ''}" data-key="${esc(t.key)}">${esc(t.label)}<span class="n">${t.n}</span></button>`
@@ -775,7 +781,8 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   }
 
   function renderStats() {
-    $('stats').textContent = `これまでの記録 ${entries.length}件`;
+    const r = entries.filter(e => kindOf(e) === 'regular').length;
+    $('stats').textContent = `これまでの記録 ${entries.length - r}件${r ? `（＋いつもの ${r}回）` : ''}`;
   }
 
   // 記録の日付から年（"2026" など）を取り出す。新しい年が先
@@ -783,7 +790,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   const yearsOf = list => [...new Set(list.map(entryYear).filter(Boolean))].sort().reverse();
 
   function fillYearSelect() {
-    const sel = $('yearFilter'), cur = sel.value, ys = yearsOf(entries);
+    const sel = $('yearFilter'), cur = sel.value, ys = yearsOf(entries.filter(e => kindOf(e) !== 'regular'));
     sel.innerHTML = '<option value="">全ての年</option>' + ys.map(y => `<option value="${y}">${y}年</option>`).join('');
     sel.value = ys.includes(cur) ? cur : '';
   }
@@ -795,11 +802,11 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const yr = $('yearFilter').value;
     const kf = $('kindFilter').value;
     const sort = $('sort').value;
-    let list = entries.filter(e =>
+    let list = entries.filter(e => kindOf(e) !== 'regular' &&  // 一覧には「いつもの」を出さない
       (currentTab === 'all' || e.category === currentTab) &&
       (!st || e.status === st) &&
       (!yr || entryYear(e) === yr) &&
-      (!kf || (kf === 'nonregular' ? kindOf(e) !== 'regular' : kindOf(e) === kf)) &&
+      (!kf || kindOf(e) === kf) &&
       (!q || [e.title, e.review, e.summary].join(' ').toLowerCase().includes(q))
     );
     list.sort((a, b) => {
@@ -1252,6 +1259,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       cols.push(`<div class="day-col ${k === todayS ? 'today' : ''}">
         <div class="day-head"><span>${DOW[i]} ${d.getMonth() + 1}/${d.getDate()}</span>${items.length ? `<b>${items.length}</b>` : ''}</div>
         ${items.map(e => `<div class="mini" data-id="${e.id}">${thumb(e, 'mini-th')}<span>${esc(e.title)}</span></div>`).join('') || '<div class="day-empty">—</div>'}
+        ${(calRegByDay[k] || []).length ? `<div class="wk-regs">${calRegByDay[k].map(e => `<div class="reg-mini" data-id="${e.id}" title="いつもの番組">📺 ${esc(e.title)}</div>`).join('')}</div>` : ''}
       </div>`);
     }
     const wl = inRange(list, s, addDays(s, 6));
@@ -1264,21 +1272,22 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const start = weekStart(first), todayS = ymd(new Date());
     let cells = DOW.map(d => `<div class="dow">${d}</div>`).join('');
     for (let d = start; d <= last || d.getDay() !== 1; d = addDays(d, 1)) {
-      const k = ymd(d), out = d.getMonth() !== m, items = out ? [] : (byDay[k] || []);
-      cells += `<div class="mcell ${out ? 'out' : ''} ${items.length ? 'has' : ''} ${k === todayS ? 'today' : ''}" ${items.length ? `data-jump="${k}"` : ''}>
-        <div class="mhead"><span class="d">${d.getDate()}</span>${items.length ? `<b class="mcount">${items.length}</b>` : ''}</div>
+      const k = ymd(d), out = d.getMonth() !== m, items = out ? [] : (byDay[k] || []), rn = out ? 0 : (calRegByDay[k] || []).length;
+      cells += `<div class="mcell ${out ? 'out' : ''} ${items.length ? 'has' : ''} ${k === todayS ? 'today' : ''}" ${items.length || rn ? `data-jump="${k}"` : ''}>
+        <div class="mhead"><span class="d">${d.getDate()}</span>${rn ? `<span class="mreg" title="いつもの番組 ${rn}回">📺${rn}</span>` : ''}${items.length ? `<b class="mcount">${items.length}</b>` : ''}</div>
         <div class="mitems">${items.slice(0, 3).map(e => `<div class="mitem" data-id="${e.id}" title="${esc(e.title)}">${catIcon(e.category)}<span>${esc(e.title)}</span></div>`).join('')}${items.length > 3 ? `<div class="more">ほか${items.length - 3}件</div>` : ''}</div>
       </div>`;
     }
     const ml = inRange(list, first, last);
     // その月に見たものを日付ごとに一覧で
-    const days = Object.keys(byDay).filter(k => k >= ymd(first) && k <= ymd(last)).sort();
-    const dayList = days.length ? `<div class="panel"><h3 class="panel-title">${m + 1}月に見た・読んだもの <span class="muted">${ml.length}作品</span></h3>
+    const days = [...new Set([...Object.keys(byDay), ...Object.keys(calRegByDay)])].filter(k => k >= ymd(first) && k <= ymd(last)).sort();
+    const mr = days.reduce((n, k) => n + (calRegByDay[k] || []).length, 0);
+    const dayList = days.length ? `<div class="panel"><h3 class="panel-title">${m + 1}月に見た・読んだもの <span class="muted">${ml.length}作品${mr ? `（＋いつもの ${mr}回）` : ''}</span></h3>
       ${days.map(k => { const d = parseYmd(k); return `<div class="dlist" id="day-${k}">
         <div class="dlist-date"><b>${d.getDate()}</b><span>${DOW[(d.getDay() + 6) % 7]}</span></div>
-        <div class="dlist-items">${byDay[k].map(e => `<div class="drow" data-id="${e.id}">${thumb(e, 'mini-th')}
+        <div class="dlist-items">${(byDay[k] || []).map(e => `<div class="drow" data-id="${e.id}">${thumb(e, 'mini-th')}
           <div class="drow-t"><b>${esc(e.title)}</b><span class="muted">${catIcon(e.category)} ${esc(e.category)}${e.status === 'doing' ? ' ・ 途中' : ''}</span></div>
-          ${hasScore(e) ? scoreHTML(e.score) : ''}</div>`).join('')}</div></div>`; }).join('')}</div>` : '';
+          ${hasScore(e) ? scoreHTML(e.score) : ''}</div>`).join('')}${(calRegByDay[k] || []).length ? `<div class="dreg">📺 いつもの：${calRegByDay[k].map(e => esc(e.title)).join('、')}</div>` : ''}</div></div>`; }).join('')}</div>` : '';
     return `<div class="month-grid">${cells}</div>${dayList}<div class="side-panels">${genreBars(ml)}${bestOf(ml, `${m + 1}月`)}</div>`;
   }
 
@@ -1316,7 +1325,7 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     }
     const activeDays = Object.keys(byDay).filter(k => k.startsWith(`${y}-`)).length;
     return `
-      <div class="panel"><h3 class="panel-title">月ごとの積み上げ <span class="muted">（1ブロック＝1作品・タップでその月へ）</span></h3>
+      <div class="panel"><h3 class="panel-title">月ごとの積み上げ <span class="muted">（1ブロック＝1作品・タップでその月へ）${(() => { const n = Object.keys(calRegByDay).filter(k => k.startsWith(`${y}-`)).reduce((a, k) => a + calRegByDay[k].length, 0); return n ? `　＋いつもの ${n}回` : ''; })()}</span></h3>
         <div class="stack">${stack}</div><div class="legend">${legend}</div></div>
       <div class="panel"><h3 class="panel-title">${y}年のインプット日 <span class="muted">${activeDays}日</span></h3>
         <div class="heat-wrap"><div class="heat-months">${monthLabels}</div><div class="heat">${weeksHtml}</div></div>
@@ -1325,13 +1334,18 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
       <div class="side-panels">${genreBars(yl)}${bestOf(yl, `${y}年`)}</div>`;
   }
 
+  let calRegByDay = {};  // いつもの番組（日付ごと）：積み上げではプラスアルファとして別に表示
   function renderCalendar() {
-    const list = logged(), byDay = groupByDay(list), now = new Date();
+    const all = logged(), list = all.filter(e => kindOf(e) !== 'regular'), regList = all.filter(e => kindOf(e) === 'regular');
+    const byDay = groupByDay(list), now = new Date();
+    calRegByDay = groupByDay(regList);
     const ws = weekStart(now);
-    const kpi = (l, v, sub = '件') => `<div class="kpi"><div class="v">${v}<small>${sub}</small></div><div class="l">${l}</div></div>`;
-    const kpis = kpi('今週', inRange(list, ws, addDays(ws, 6)).length)
-      + kpi('今月', inRange(list, new Date(now.getFullYear(), now.getMonth(), 1), new Date(now.getFullYear(), now.getMonth() + 1, 0)).length)
-      + kpi('今年', list.filter(e => e.date.startsWith(`${now.getFullYear()}-`)).length)
+    const kpi = (l, v, sub = '件', p = 0) => `<div class="kpi"><div class="v">${v}<small>${sub}</small></div><div class="l">${l}</div>${p ? `<div class="plus">＋いつもの ${p}回</div>` : ''}</div>`;
+    const mFrom = new Date(now.getFullYear(), now.getMonth(), 1), mTo = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+    const yr = l => l.filter(e => e.date.startsWith(`${now.getFullYear()}-`)).length;
+    const kpis = kpi('今週', inRange(list, ws, addDays(ws, 6)).length, '件', inRange(regList, ws, addDays(ws, 6)).length)
+      + kpi('今月', inRange(list, mFrom, mTo).length, '件', inRange(regList, mFrom, mTo).length)
+      + kpi('今年', yr(list), '件', yr(regList))
       + kpi('連続記録', weekStreak(list), '週');
 
     let label, body, from, to;
@@ -1681,8 +1695,12 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   if (document.fonts?.ready) document.fonts.ready.then(() => { if (view === 'home') renderHome(); });
 
   function renderHome() {
-    const L = allLogged(), now = new Date(), t = today();
+    // L：普通の記録（メイン）、R：いつもの番組（プラスアルファ）
+    const ALL = allLogged(), L = ALL.filter(e => kindOf(e) !== 'regular'), R = ALL.filter(e => kindOf(e) === 'regular');
+    const now = new Date(), t = today();
     const ym = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    const plus = n => n ? `<span class="plus">＋いつもの ${n}回</span>` : '';
+    const rMonth = R.filter(e => e.date.startsWith(ym(now) + '-')).length, rYear = R.filter(e => e.date.startsWith(`${now.getFullYear()}-`)).length;
     const thisM = ym(now), lastM = ym(new Date(now.getFullYear(), now.getMonth() - 1, 1));
     const inMonth = k => L.filter(e => e.date.startsWith(k + '-'));
     const mList = inMonth(thisM), lastN = inMonth(lastM).length;
@@ -1703,10 +1721,10 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     const hero = `<section class="hero">
       <div class="hero-date">${now.getMonth() + 1}月${now.getDate()}日（${WDAY[now.getDay()]}）</div>
       <div class="hero-grid">
-        <div class="hero-main"><span class="hl">今月</span><b>${mList.length}</b><span class="unit">作品</span><span class="diff ${diff > 0 ? 'up' : ''}">${diffTxt}</span></div>
-        <div class="hero-sub"><span class="hl">今年</span><b>${yearN}</b><span class="unit">作品</span></div>
+        <div class="hero-main"><span class="hl">今月</span><b>${mList.length}</b><span class="unit">作品</span><span class="diff ${diff > 0 ? 'up' : ''}">${diffTxt}</span>${plus(rMonth)}</div>
+        <div class="hero-sub"><span class="hl">今年</span><b>${yearN}</b><span class="unit">作品</span>${plus(rYear)}</div>
         <div class="hero-sub"><span class="hl">連続記録</span><b>${streak ? '🔥' + streak : 0}</b><span class="unit">週</span></div>
-        <div class="hero-sub"><span class="hl">これまで</span><b>${L.length}</b><span class="unit">作品</span></div>
+        <div class="hero-sub"><span class="hl">これまで</span><b>${L.length}</b><span class="unit">作品</span>${plus(R.length)}</div>
       </div></section>`;
 
     // ② 途中の作品
