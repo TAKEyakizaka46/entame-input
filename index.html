@@ -315,7 +315,7 @@ header .spacer { flex: 1; }
 .shelf { padding-top: 14px; }
 .shelf-label { font-weight: 700; font-size: 15px; display: flex; gap: 10px; align-items: baseline; margin: 0 4px 8px; letter-spacing: .08em; }
 .shelf-label .muted { color: var(--muted); font-weight: 500; }
-.shelf-row { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; min-height: 256px; padding: 14px 8px 0; scrollbar-width: thin; scrollbar-color: #333 transparent; }
+.shelf-row { display: flex; align-items: flex-end; gap: 6px; overflow-x: auto; min-height: 256px; padding: 18px 8px 0; scrollbar-width: thin; scrollbar-color: #333 transparent; }
 .shelf-empty { color: var(--muted); font-size: 13px; align-self: center; margin: auto; }
 .shelf-board { height: 10px; border-radius: 1px; position: relative;
   background: linear-gradient(180deg, #2e2e2e, #141414);
@@ -339,9 +339,23 @@ header .spacer { flex: 1; }
 .plate small { font-weight: 600; margin-left: 1px; }
 .spine .plate { width: 48px; padding: 5px 0 4px; font-size: 19px; }
 .spine .plate small { display: none; }
-.plate.top { background: var(--accent); color: var(--on-accent); box-shadow: 0 0 12px rgba(245,196,0,.45); }
-.plate.hi { background: var(--text); color: #111; }
-.plate.mid { background: transparent; color: var(--text); box-shadow: inset 0 0 0 1px #555; }
+.spine .plate { background: #050505; color: #fff; box-shadow: inset 0 0 0 1px #3a3a3a; }
+/* 今月の1〜3位：金色 */
+.spine.gold { --gold: linear-gradient(135deg, #8a6a12 0%, #f7e08a 28%, #d4a72c 50%, #fff3b8 70%, #a67c16 100%);
+  background: linear-gradient(90deg, #120e02 0, #2a2006 18%, #4a3a0c 34%, #2a2006 56%, #0d0a01 100%);
+  box-shadow: 0 0 0 1.5px #d4a72c, 0 0 18px rgba(245,196,0,.35), 3px 6px 10px rgba(0,0,0,.6); }
+.spine.gold::before { background: var(--gold); height: 5px; }
+.spine.gold::after { background: #d4a72c; height: 1.5px; }
+.spine.gold .sp-t { background: var(--gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.spine.gold .sp-ico { filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.1); opacity: 1; }
+.spine.gold .plate { background: var(--gold); color: #1a1300; box-shadow: 0 0 10px rgba(245,196,0,.55); text-shadow: 0 1px 0 rgba(255,255,255,.4); }
+.spine.gold:hover { box-shadow: 0 0 0 1.5px #f7e08a, 0 0 28px rgba(245,196,0,.55), 0 6px 12px rgba(0,0,0,.6); }
+.shelf-row.ranked { padding-top: 66px; }
+.medal { position: absolute; top: -32px; left: 50%; transform: translateX(-50%); z-index: 2; width: 26px; height: 26px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 13px; font-weight: 900; color: #1a1300; background: var(--gold);
+  box-shadow: 0 0 0 2px #0b0b0b, 0 0 0 3px #d4a72c, 0 0 12px rgba(245,196,0,.6); }
+.spine.r1 .medal { width: 30px; height: 30px; top: -36px; font-size: 15px; }
+.spine.r1 .medal::before { content: "👑"; position: absolute; top: -18px; font-size: 15px; }
 .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
 .want-chip { border: 1px solid var(--border); background: var(--surface); border-radius: 999px; padding: 6px 12px; cursor: pointer; font-size: 13px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .want-chip:hover { border-color: var(--accent); }
@@ -1315,13 +1329,12 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   const allLogged = () => entries.filter(e => e.status !== 'want' && keyDate(e)).map(e => ({ ...e, date: keyDate(e) }));
   const WDAY = ['日', '月', '火', '水', '木', '金', '土'];
 
-  // 本棚の1冊：画像があれば表紙、なければジャンル色の背表紙（縦書きタイトル）
   const SPINE_H = 236, SPINE_W = 60;  // 本の大きさ（全部同じ）
   // 本棚の1冊：すべて同じ大きさの背表紙。タイトルは文字の大きさと列数を調整して全部見せる
-  function bookHTML(e) {
+  // rank：今月の1〜3位なら順位（金色で飾る）
+  function bookHTML(e, rank) {
     const sc = hasScore(e);
-    const tier = !sc ? '' : e.score >= 90 ? 'top' : e.score >= 70 ? 'hi' : 'mid';
-    const plate = sc ? `<span class="plate ${tier}">${e.score}</span>` : '';
+    const plate = sc ? `<span class="plate">${e.score}</span>` : '';
     let h = 0; for (const ch of e.id) h = (h * 31 + ch.charCodeAt(0)) % 997;
     const top = e.image
       ? `<img class="sp-img" src="${esc(e.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
@@ -1346,8 +1359,8 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     // ③ 自然に折り返して列を増やす
     for (let f = 15; f >= 9 && !fs; f--) if (len <= per(f) * maxCols(f)) fs = f;
     if (!fs) fs = 9;
-    return `<span class="spine ${sc ? '' : 'noscore'}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
-      ${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${plate}</span>`;
+    return `<span class="spine ${sc ? '' : 'noscore'} ${rank ? 'gold r' + rank : ''}" data-id="${e.id}" title="${esc(e.title)}" style="--c:${catColor(e.category)};--s:${['#1c1c1c', '#222', '#191919', '#262626', '#1f1f1f'][h % 5]};height:${SPINE_H}px;width:${SPINE_W}px">
+      ${rank ? `<span class="medal" title="今月の${rank}位">${rank}</span>` : ''}${top}<span class="sp-t" style="font-size:${fs}px">${parts.map(esc).join('<br>')}</span>${plate}</span>`;
   }
 
   function renderHome() {
@@ -1393,11 +1406,13 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     // ③ 本棚（今月 と それまで）
     const thisItems = mList.slice().sort((a, b) => a.date.localeCompare(b.date));
     const pastItems = L.filter(e => e.date < thisM + '-01').sort((a, b) => b.date.localeCompare(a.date));
-    const shelf = (label, sub, items, empty) => `<div class="shelf">
+    // 今月の1〜3位（同点は同じ順位）
+    const rankOf = e => hasScore(e) ? 1 + thisItems.filter(x => hasScore(x) && x.score > e.score).length : 0;
+    const shelf = (label, sub, items, empty, withRank) => `<div class="shelf">
         <div class="shelf-label">${label}<span class="muted">${sub} ・ ${items.length}作品</span></div>
-        <div class="shelf-row">${items.length ? items.map(bookHTML).join('') : `<span class="shelf-empty">${empty}</span>`}</div>
+        <div class="shelf-row ${withRank && items.some(e => rankOf(e)) ? 'ranked' : ''}">${items.length ? items.map(e => { const r = withRank ? rankOf(e) : 0; return bookHTML(e, r && r <= 3 ? r : 0); }).join('') : `<span class="shelf-empty">${empty}</span>`}</div>
         <div class="shelf-board"></div></div>`;
-    const shelves = shelf('今月', `${now.getMonth() + 1}月`, thisItems, '今月はまだ何も並んでいません')
+    const shelves = shelf('今月', `${now.getMonth() + 1}月`, thisItems, '今月はまだ何も並んでいません', true)
       + shelf('それまで', '新しい順', pastItems, 'まだ何も並んでいません');
     const shelfSec = `<section class="home-sec">
       <div class="sec-head"><h2>📚 わたしの本棚</h2><button class="link" data-go="cal">積み上げを見る ›</button></div>
