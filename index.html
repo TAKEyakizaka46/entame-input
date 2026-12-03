@@ -712,6 +712,31 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
   <div class="modal" id="detailBody"></div>
 </div>
 
+<!-- 共有から記録（TVer などから iPhone のショートカット経由） -->
+<div class="overlay" id="shareOverlay">
+  <div class="modal">
+    <h2>▶ 見た番組を記録</h2>
+    <p class="note" id="shareFrom"></p>
+    <div class="field"><label>番組名 <span class="muted">（違っていたら直してください）</span></label><input type="text" id="shTitle"></div>
+    <div class="row">
+      <div class="field"><label>ジャンル</label><select id="shCategory"></select></div>
+      <div class="field"><label>見た日</label><input type="date" id="shDate"></div>
+    </div>
+    <div class="field">
+      <label>記録のしかた</label>
+      <div class="seg kind-seg" id="shKind">
+        <button type="button" data-k="oneshot" class="active">📺 いつもの（単発）</button>
+        <button type="button" data-k="first">🆕 普通の作品（点数・感想）</button>
+      </div>
+      <div class="source" id="shInfo"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" id="shCancel">やめる</button>
+      <button class="btn primary" id="shSave">記録する</button>
+    </div>
+  </div>
+</div>
+
 <!-- ジャンル編集モーダル -->
 <div class="overlay" id="catOverlay">
   <div class="modal">
@@ -2262,6 +2287,69 @@ img.thumb, img.th, img.mini-th, img.rank-th, .book img, .detail-head img, .previ
     } catch { toast('ファイルの形式が正しくありません'); }
     ev.target.value = '';
   };
+
+  // ---------- 共有から記録（?share=共有されたテキスト） ----------
+  // iPhone のショートカットで TVer などの「共有」から開かれたとき、番組名を取り出して記録する
+  function titleFromShare(text) {
+    let t = String(text || '').replace(/https?:\/\/\S+/g, ' ');            // URL を除く
+    const q = t.match(/[「『]([^」』]+)[」』]/);                             // 「番組名」があればそれを使う
+    if (q) return q[1].trim();
+    t = t.replace(/#\S+/g, ' ')                                             // ハッシュタグ
+      .replace(/[【\[（(][^】\]）)]*(TVer|ティーバー|見逃し)[^】\]）)]*[】\]）)]/gi, ' ')
+      .replace(/\s*[|｜\-－–—]\s*(TVer|ティーバー).*$/gim, '')             // 「… | TVer」
+      .replace(/\s*を?\s*(TVer|ティーバー)\s*(で(見る|視聴|配信中)|にて.*|\(ティーバー\)).*$/gim, '')
+      .replace(/(民放公式テレビ配信サービス|見逃し(無料)?配信(中)?|無料で(見る|視聴))/g, ' ');
+    const lines = t.split(/\n+/).map(x => x.replace(/\s+/g, ' ').trim()).filter(Boolean);
+    return (lines[0] || '').replace(/^["「『]|["」』]$/g, '').trim();
+  }
+  let shKind = 'oneshot', shReg = null;
+  function shUpdate() {
+    $('shKind').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.k === shKind));
+    const t = $('shTitle').value.trim();
+    shReg = regs.find(r => sameTitle(r.title, t) || (t && t.includes(r.title))) || null;
+    $('shInfo').textContent = shKind === 'first' ? '次の画面で点数や感想を書けます（ランキングに入ります）'
+      : shReg ? `登録済みの「${shReg.title}」として記録します（いつもの番組のチェック表に✓が付きます）`
+      : '点数なしの「いつもの（単発）」として記録します（ランキング・一覧には入りません）';
+  }
+  function openShare(raw) {
+    const from = /tver/i.test(raw) ? 'TVer' : '共有';
+    $('shareFrom').textContent = `${from}から受け取りました。内容を確かめて「記録する」を押してください。`;
+    $('shTitle').value = titleFromShare(raw);
+    const def = (cats.find(c => c.name === 'テレビ') || cats[0]).name;
+    $('shCategory').innerHTML = cats.map(c => `<option ${c.name === def ? 'selected' : ''}>${esc(c.name)}</option>`).join('');
+    $('shDate').value = today();
+    shKind = 'oneshot'; shUpdate();
+    $('shareOverlay').classList.add('open');
+    if (!$('shTitle').value) { $('shareFrom').textContent += '（番組名を読み取れなかったので、入力してください）'; setTimeout(() => $('shTitle').focus(), 50); }
+  }
+  $('shKind').addEventListener('click', ev => { const k = ev.target.closest('[data-k]')?.dataset.k; if (k) { shKind = k; shUpdate(); } });
+  $('shTitle').addEventListener('input', shUpdate);
+  $('shCancel').onclick = () => $('shareOverlay').classList.remove('open');
+  $('shSave').onclick = () => {
+    const title = $('shTitle').value.trim(), ds = $('shDate').value || today(), cat = $('shCategory').value;
+    if (!title) { toast('番組名を入力してください'); $('shTitle').focus(); return; }
+    $('shareOverlay').classList.remove('open');
+    if (shKind === 'first') {  // 普通の作品：記録画面に入れて、点数・感想を書いてもらう
+      openEdit(null); fillCatSelect(cat); $('fTitle').value = title; $('fDate').value = ds; updateRangeInfo(); updateKindInfo();
+      return;
+    }
+    if (shReg) {
+      if (regOn(shReg, ds)) { toast(`「${shReg.title}」はその日もう記録済みです`); return; }
+      setRegDay(shReg.id, ds); return;
+    }
+    entries.push({ id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), createdAt: Date.now(), updatedAt: Date.now(),
+      title, category: cat, status: 'done', kind: 'regular', oneshot: true,
+      date: ds, endDate: '', summary: '', review: '', score: null, image: '', sourceUrl: '', searchHint: '' });
+    persist(); renderAll(); toast(`「${title}」を記録しました`);
+  };
+  {
+    const q = new URLSearchParams(location.search);
+    const shared = q.get('share') || q.get('add');
+    if (shared) {
+      history.replaceState(null, '', location.pathname);  // 再読み込みで二重に記録しないよう、URL から消す
+      setTimeout(() => openShare(shared), 0);
+    }
+  }
 
   $('storageWarn').hidden = storageOK;
   setView(view);
