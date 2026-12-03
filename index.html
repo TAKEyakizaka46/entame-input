@@ -120,6 +120,7 @@ header .spacer { flex: 1; }
 .row > .field { flex: 1; min-width: 140px; }
 .title-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .title-row input { flex: 1 1 220px; min-width: 0; }
+.title-row input.hint-in { flex: 1 1 150px; }
 
 .score-input { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .score-input input[type=range] { flex: 1 1 200px; accent-color: var(--accent); }
@@ -388,8 +389,10 @@ header .spacer { flex: 1; }
       <label>タイトル</label>
       <div class="title-row">
         <input type="text" id="fTitle" placeholder="例：君の名は。（Enterで要約を取得）">
+        <input type="text" id="fHint" class="hint-in" placeholder="絞り込み（任意）例：お笑い 芸人名" aria-label="検索の絞り込みキーワード">
         <button class="btn" id="wikiBtn" type="button">🔍 ネットから要約</button>
       </div>
+      <div class="source">同じ名前の別の作品が出てしまう時は、「絞り込み」に お笑い・漫才・芸人名・局名 などを入れて検索してください。</div>
     </div>
     <div class="wiki-box" id="wikiBox" hidden></div>
     <div class="field">
@@ -624,6 +627,7 @@ header .spacer { flex: 1; }
     $('fStatus').value = entry ? entry.status : 'done';
     $('fDate').value = entry ? entry.date : today();
     $('fTitle').value = entry ? entry.title : '';
+    $('fHint').value = entry ? entry.searchHint || '' : '';
     $('fSummary').value = entry ? entry.summary || '' : '';
     $('fReview').value = entry ? entry.review || '' : '';
     formScore = entry && hasScore(entry) ? entry.score : null;
@@ -652,6 +656,7 @@ header .spacer { flex: 1; }
       score: formScore,
       image: formImage,
       sourceUrl: formSourceUrl,
+      searchHint: $('fHint').value.trim(),
     };
     if (editingId) {
       const i = entries.findIndex(e => e.id === editingId);
@@ -686,13 +691,30 @@ header .spacer { flex: 1; }
     'アニメ': ['アニメ', 'テレビアニメ'],
     '本': ['小説', '書籍'],
     'ゲーム': ['ゲーム', 'コンピュータゲーム'],
+    'お笑い': ['お笑い', 'お笑い芸人', 'お笑いコンビ', 'お笑いトリオ', '漫才', 'コント', 'バラエティ番組', 'テレビ番組'],
   };
+  // 自分で追加したジャンルは、ジャンル名そのものを括弧書きとして試す（例：「〇〇 (ラジオ番組)」）
+  const catWords = cat => CAT_SUFFIX[cat] || (cat && cat !== 'その他' ? [cat] : []);
+  const hintWords = hint => String(hint || '').split(/[\s、,　]+/).filter(Boolean);
+  const hasAny = (text, words) => words.some(w => String(text || '').toLowerCase().includes(w.toLowerCase()));
+  // 絞り込みキーワードを関連語に広げる（例：「漫才」→ お笑いコンビ・お笑い芸人 なども探す）
+  function expandHints(hints) {
+    const out = [...hints];
+    for (const group of Object.values(CAT_SUFFIX)) {
+      if (hints.some(h => group.some(w => w.includes(h) || h.includes(w)))) out.push(...group);
+    }
+    return [...new Set(out)];
+  }
   const stripTags = s => String(s || '').replace(/<[^>]+>/g, '');
   let lastWiki = null;   // 直近に取得した記事 { title, intro, plot, url, image }
 
   // 入力したタイトルそのもの（＋カテゴリ名の括弧書き）の記事を探す
-  async function findExact(title, cat) {
-    const tries = [...(CAT_SUFFIX[cat] || []).map(s => `${title} (${s})`), title];
+  async function findExact(title, cat, hints = []) {
+    // 絞り込みキーワード（と関連語）→ ジャンル の順に「タイトル (〇〇)」を試し、最後にタイトルそのもの
+    const want = expandHints(hints);
+    const suffixOf = {};
+    for (const w of [...want, ...catWords(cat)]) { const t = `${title} (${w})`; if (!(t in suffixOf)) suffixOf[t] = w; }
+    const tries = [...Object.keys(suffixOf), title];
     const d = await wikiApi({ action: 'query', titles: tries.join('|'), redirects: 1, prop: 'pageprops', ppprop: 'disambiguation' });
     const q = d.query || {};
     const norm = Object.fromEntries((q.normalized || []).map(n => [n.from, n.to]));
@@ -704,26 +726,35 @@ header .spacer { flex: 1; }
       const p = pages[f];
       if (!p || p.missing || p.invalid) continue;
       if (p.pageprops && 'disambiguation' in p.pageprops) { disamb = disamb || p.title; continue; }
+      // 絞り込みがある時は、キーワード由来の括弧書きか、冒頭にキーワード（関連語）が出てくる記事だけ採用
+      if (hints.length && !want.includes(suffixOf[t])) {
+        const x = await wikiApi({ action: 'query', titles: p.title, prop: 'extracts', exintro: 1, explaintext: 1 });
+        if (!hasAny(x.query.pages[0].extract, want)) continue;
+      }
       return { page: p.title };
     }
     return { disamb };
   }
 
   // 曖昧さ回避ページ（同名の作品が複数ある）から候補を取り出す
-  async function disambCands(page, title) {
+  async function disambCands(page, title, words = []) {
     const d = await wikiApi({ action: 'query', titles: page, prop: 'links', plnamespace: 0, pllimit: 'max' });
     const links = (d.query.pages[0].links || []).map(l => l.title);
     const t = title.toLowerCase();
-    return links.filter(l => l.toLowerCase().includes(t)).slice(0, 12).map(l => ({ title: l, snippet: '' }));
+    return links.filter(l => l.toLowerCase().includes(t))
+      .sort((a, b) => hasAny(b, words) - hasAny(a, words))  // キーワード・ジャンルを含む候補を先に
+      .slice(0, 12).map(l => ({ title: l, snippet: '' }));
   }
 
   // キーワード検索（完全一致が見つからない時・「他の候補」用）
-  async function searchCands(title, cat) {
-    const d = await wikiApi({ action: 'query', list: 'search', srsearch: title, srlimit: 10 });
-    const words = CAT_SUFFIX[cat] || [];
+  async function searchCands(title, cat, hints = []) {
+    let d = await wikiApi({ action: 'query', list: 'search', srsearch: [title, ...hints].join(' '), srlimit: 10 });
+    if (!d.query.search.length && hints.length) d = await wikiApi({ action: 'query', list: 'search', srsearch: title, srlimit: 10 });
+    const words = catWords(cat);
     const score = r => (r.title === title ? 3 : 0)
-      + (r.title.includes(title) && words.some(w => r.title.includes(w)) ? 2 : 0)
-      + (words.some(w => r.snippet.includes(w)) ? 1 : 0);
+      + (hints.length && hasAny(r.title + ' ' + stripTags(r.snippet), expandHints(hints)) ? 4 : 0)
+      + (r.title.includes(title) && hasAny(r.title, words) ? 2 : 0)
+      + (hasAny(stripTags(r.snippet), words) ? 1 : 0);
     return d.query.search
       .map(r => ({ title: r.title, snippet: stripTags(r.snippet) }))
       .map((r, i) => ({ ...r, s: score(r), i }))
@@ -816,19 +847,24 @@ header .spacer { flex: 1; }
   async function lookup(showOthers = false) {
     const title = $('fTitle').value.trim();
     const cat = $('fCategory').value;
+    const hints = hintWords($('fHint').value);
     if (!title) { toast('先にタイトルを入力してください'); $('fTitle').focus(); return; }
     box().hidden = false;
     box().innerHTML = '検索中…';
     try {
       if (!showOthers) {
-        const r = await findExact(title, cat);
+        const r = await findExact(title, cat, hints);
         if (r.page) return await applyPage(r.page);
         if (r.disamb) {
-          const c = await disambCands(r.disamb, title);
+          const want = expandHints(hints);
+          const c = await disambCands(r.disamb, title, [...want, ...catWords(cat)]);
+          // 絞り込みに合う候補が1つだけなら、それに決める
+          const hit = hints.length ? c.filter(x => hasAny(x.title, want)) : [];
+          if (hit.length === 1) return await applyPage(hit[0].title);
           if (c.length) return showCands(c, `「${title}」という名前の作品が複数あります。どれですか？`);
         }
       }
-      showCands(await searchCands(title, cat), showOthers ? '候補から選んでください' : 'ぴったりの記事がありませんでした。近い候補から選んでください');
+      showCands(await searchCands(title, cat, hints), showOthers ? '候補から選んでください' : 'ぴったりの記事がありませんでした。近い候補から選んでください');
     } catch (err) {
       box().innerHTML = `ネットに接続できませんでした。通信環境を確認してください。<div style="margin-top:8px">${closeBtn}</div>`;
     }
@@ -837,6 +873,7 @@ header .spacer { flex: 1; }
   $('wikiBtn').onclick = () => lookup(false);
   $('fTitle').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); lookup(false); } });
   $('fTitle').addEventListener('input', () => { lastWiki = null; });
+  $('fHint').addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.isComposing) { ev.preventDefault(); lookup(false); } });
 
   box().addEventListener('click', async ev => {
     const act = ev.target.closest('[data-act]')?.dataset.act;
